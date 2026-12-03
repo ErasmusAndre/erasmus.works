@@ -1,0 +1,36 @@
+version: 1
+metadata:
+  name: GitLab OAuth application
+  labels:
+    blueprints.goauthentik.io/instantiate: "true"
+    blueprints.goauthentik.io/description: "GitOps-managed GitLab OIDC application and provider."
+entries:
+  - model: authentik_providers_oauth2.oauth2provider
+    id: gitlab-provider
+    identifiers:
+      name: GitLab OAuth
+    attrs:
+      name: GitLab OAuth
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-explicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      client_type: confidential
+      grant_types:
+        - authorization_code
+      client_id: gitlab-erasmus-works
+      client_secret: !Env GITLAB_OAUTH2_CLIENT_SECRET
+      redirect_uris:
+        - matching_mode: strict
+          url: https://gitlab.erasmus.works/users/auth/openid_connect/callback
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-openid]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-email]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-profile]]
+      signing_key: !Find [authentik_crypto.certificatekeypair, [name, authentik Self-signed Certificate]]
+  - model: authentik_core.application
+    identifiers:
+      slug: gitlab
+    attrs:
+      name: GitLab
+      slug: gitlab
+      launch_url: https://gitlab.erasmus.works
+      provider: !KeyOf gitlab-provider

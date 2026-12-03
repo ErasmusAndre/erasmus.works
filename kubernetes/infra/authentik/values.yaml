@@ -93,6 +93,11 @@ worker:
                 - key: envoy-gateway.yaml
                   path: envoy-gateway.yaml
           - configMap:
+              name: authentik-blueprint-gitlab
+              items:
+                - key: gitlab.yaml
+                  path: gitlab.yaml
+          - configMap:
               name: authentik-blueprint-grafana
               items:
                 - key: grafana.yaml

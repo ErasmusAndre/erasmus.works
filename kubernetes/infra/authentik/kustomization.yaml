@@ -21,6 +21,10 @@ configMapGenerator:
     namespace: authentik
     files:
       - blueprints/envoy-gateway.yaml
+  - name: authentik-blueprint-gitlab
+    namespace: authentik
+    files:
+      - blueprints/gitlab.yaml
   - name: authentik-blueprint-grafana
     namespace: authentik
     files:

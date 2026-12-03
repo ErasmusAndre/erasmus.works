@@ -64,6 +64,11 @@ spec:
                 secretKeyRef:
                   name: gitlab-app-secrets
                   key: smtp-password
+            - name: GITLAB_OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: gitlab-app-secrets
+                  key: oidc-client-secret
             - name: TZ
               value: Europe/Amsterdam
             # Evaluated as gitlab.rb on every start, ahead of /etc/gitlab/gitlab.rb.
@@ -97,6 +102,33 @@ spec:
 
                 # Kubelet probes and in-cluster checks hit /-/readiness and /-/liveness.
                 gitlab_rails['monitoring_whitelist'] = ['127.0.0.0/8', '10.244.0.0/16', '192.168.20.0/24']
+
+                # Login through Authentik (blueprints/gitlab.yaml). Root keeps its password login.
+                # New users are created unblocked: the Authentik binding already limits who gets in.
+                gitlab_rails['omniauth_enabled'] = true
+                gitlab_rails['omniauth_allow_single_sign_on'] = ['openid_connect']
+                gitlab_rails['omniauth_block_auto_created_users'] = false
+                gitlab_rails['omniauth_sync_profile_from_provider'] = ['openid_connect']
+                gitlab_rails['omniauth_sync_profile_attributes'] = ['name', 'email']
+                gitlab_rails['omniauth_providers'] = [
+                  {
+                    name: 'openid_connect',
+                    label: 'Authentik',
+                    args: {
+                      name: 'openid_connect',
+                      scope: ['openid', 'profile', 'email'],
+                      response_type: 'code',
+                      issuer: 'https://authentik.erasmus.works/application/o/gitlab/',
+                      discovery: true,
+                      pkce: true,
+                      client_options: {
+                        identifier: 'gitlab-erasmus-works',
+                        secret: ENV['GITLAB_OIDC_CLIENT_SECRET'],
+                        redirect_uri: 'https://gitlab.erasmus.works/users/auth/openid_connect/callback',
+                      },
+                    },
+                  },
+                ]
 
                 gitlab_rails['smtp_enable'] = true
                 gitlab_rails['smtp_address'] = 'mail-eu.smtp2go.com'

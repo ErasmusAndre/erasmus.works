@@ -68,6 +68,7 @@ Keep comment names exact: `# Core`, not `# Core resources`.
 ## Secrets and External Secrets
 
 - Secrets are sourced from Bitwarden Secrets Manager via External Secrets Operator.
+- Create new Bitwarden secrets yourself with `./linux/bws-secrets.sh create <name>:<type>` (it never changes existing ones), then confirm with `./linux/bws-secrets.sh missing <path>`. Don't hand this step back to the user. Ask only for `prompt`-type values that come from another service (API tokens and the like).
 - For CNPG backups: keep `ACCESS_KEY_ID` in Git and store only `ACCESS_SECRET_KEY` in Bitwarden.
 - The shared Restic password for VolSync comes from the Bitwarden secret `volsync-restic-password`.
 

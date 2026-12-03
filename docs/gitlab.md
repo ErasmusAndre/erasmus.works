@@ -43,6 +43,16 @@ If the pod comes up but login says the database is not set up, seed it once by h
 kubectl --kubeconfig talos/kubeconfig -n app-gitlab exec deploy/gitlab -- gitlab-rake gitlab:db:configure
 ```
 
+## Authentik Login
+
+GitLab offers "Authentik" on its login page (`kubernetes/infra/authentik/blueprints/gitlab.yaml`,
+bound to `ErasmusWorksAdmin` in `access.yaml`). The client secret is the Bitwarden secret
+`gitlab-oauth2-client-secret`, read by both `authentik-env` and `gitlab-app-secrets`.
+
+The first Authentik login creates a new GitLab user from the Authentik username. GitLab CE can't
+take admin rights from OIDC groups, so as `root`, open Admin → Users → that user → Edit and set
+Access level to Administrator. Keep the root password: it's the way in when Authentik is down.
+
 ## Config
 
 All `gitlab.rb` settings live in `GITLAB_OMNIBUS_CONFIG` in `kubernetes/apps/gitlab/app.yaml`, and

@@ -21,6 +21,10 @@ entries:
   - model: authentik_blueprints.metaapplyblueprint
     attrs:
       identifiers:
+        name: GitLab OAuth application
+  - model: authentik_blueprints.metaapplyblueprint
+    attrs:
+      identifiers:
         name: Grafana OAuth application
   - model: authentik_blueprints.metaapplyblueprint
     attrs:
@@ -58,6 +62,12 @@ entries:
   - model: authentik_policies.policybinding
     identifiers:
       target: !Find [authentik_core.application, [slug, homelab-edge]]
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, ErasmusWorksAdmin]]
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !Find [authentik_core.application, [slug, gitlab]]
       order: 0
     attrs:
       group: !Find [authentik_core.group, [name, ErasmusWorksAdmin]]
