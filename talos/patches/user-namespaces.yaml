@@ -1,0 +1,5 @@
+# Talos disables user namespaces by default (0). Rootless BuildKit in CI needs them to build images
+# inside the job pod's memory limits (docker:dind's containers escape them). Kernel default value.
+machine:
+  sysctls:
+    user.max_user_namespaces: "11255"
