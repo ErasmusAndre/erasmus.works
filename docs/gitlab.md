@@ -10,6 +10,11 @@ memory spread over many pods, so it is not used here.
 - Cloudflare Access (`Homelab-Admin` policy, set in the Zero Trust dashboard, not in Git) guards the
   public hostname. That blocks git over HTTPS, API tokens and webhooks from outside; use SSH, or add
   a Bypass path like ArgoCD's `/api/webhook`.
+- The Access app `gitlab.erasmus.works API` bypasses `/api/v4` and `/api/graphql` (reusable `Bypass`
+  policy), so `glab` and scripts work from anywhere with a personal access token; GitLab checks the
+  token itself. Log in with
+  `glab auth login --hostname gitlab.erasmus.works --ssh-hostname gitlab-ssh.homelab --git-protocol ssh`
+  so glab maps the `gitlab-ssh.homelab` remotes to the API host.
 - SSH: `git@gitlab-ssh.homelab` → MetalLB `192.168.20.243:22`, LAN only.
 - Database: CNPG `gitlab-postgres`, backed up to Garage `cnpg-gitlab`. Redis is bundled.
 - Volumes: `gitlab-config` (`/etc/gitlab`) and `gitlab-data` (`/var/opt/gitlab`), both VolSync.

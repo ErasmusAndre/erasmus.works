@@ -8,6 +8,10 @@ spec:
     - group: gateway.networking.k8s.io
       kind: Gateway
       name: homelab
+  path:
+    # Envoy's default (UnescapeAndRedirect) turns /api/v4/projects/group%2Fproject into
+    # /group/project, which GitLab's API answers with 404 (glab, scripts). Pass %2F through as is.
+    escapedSlashesAction: KeepUnchanged
   clientIPDetection:
     customHeader:
       # Cloudflare forwards the real client IP in CF-Connecting-IP for HTTP traffic.
