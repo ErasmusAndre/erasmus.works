@@ -26,6 +26,14 @@ runners:
         service_memory_request = "256Mi"
         helper_cpu_request = "50m"
         helper_memory_request = "64Mi"
+        # Caps per job, so two jobs can't starve the apps. The service is dind, which also runs
+        # test databases and image builds. Starting values: tune from real runs.
+        cpu_limit = "2"
+        memory_limit = "4Gi"
+        service_cpu_limit = "2"
+        service_memory_limit = "4Gi"
+        helper_cpu_limit = "500m"
+        helper_memory_limit = "256Mi"
         # dind can't run overlay2 on the container's own overlay root.
         [[runners.kubernetes.volumes.empty_dir]]
           name = "docker-data"

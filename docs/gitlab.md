@@ -61,6 +61,23 @@ do it as `root` in Admin → Users.
 All `gitlab.rb` settings live in `GITLAB_OMNIBUS_CONFIG` in `kubernetes/apps/gitlab/app.yaml`, and
 GitLab applies them on every start. Leave `/etc/gitlab/gitlab.rb` on the PVC at its defaults.
 
+## CI and the AI Agent
+
+The runner (`kubernetes/apps/gitlab-runner/`) is one instance runner with the Kubernetes executor:
+two jobs at a time, privileged for docker:dind, with CPU and memory limits per job pod. It talks to
+GitLab in-cluster, because Cloudflare Access blocks the public hostname for tokens.
+
+Kudos hands issues labelled `ai::ready` to Claude Code in CI (`docs/ai-agent.md` in the kudos repo).
+Everything for it lives in GitLab settings, not in this repo:
+
+- Admin → Settings → Network → Outbound requests: `gitlab.app-gitlab.svc.cluster.local` is in
+  "Local IP addresses and domain names that hooks and integrations can access", so the kudos
+  webhook can call GitLab's own trigger API in-cluster.
+- kudos CI/CD variable `AI_GITLAB_URL=http://gitlab.app-gitlab.svc.cluster.local`: jobs reach the API
+  and push through it (`CI_SERVER_URL` is the public URL, which Cloudflare Access blocks).
+- kudos project access token `ai-agent` (Developer) in `AI_GITLAB_TOKEN`, and
+  `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`. Both expire within a year.
+
 ## Recovery
 
 `/etc/gitlab/gitlab-secrets.json` (on `gitlab-config`) holds the keys that encrypt CI variables,
