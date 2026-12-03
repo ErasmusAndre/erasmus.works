@@ -77,6 +77,7 @@ Everything for it lives in GitLab settings, not in this repo:
   and push through it (`CI_SERVER_URL` is the public URL, which Cloudflare Access blocks).
 - kudos project access token `ai-agent` (Developer) in `AI_GITLAB_TOKEN`, and
   `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`. Both expire within a year.
+- kudos pipeline trigger token `ai-issue-webhook`: in the webhook URL (masked) and in `AI_TRIGGER_TOKEN`.
 
 ## Recovery
 
