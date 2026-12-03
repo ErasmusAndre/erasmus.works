@@ -28,5 +28,11 @@
     "keyId": "GKb09f8e1209e712a593c52e90",
     "keyName": "ai-cnpg",
     "secret": "ai-cnpg-backup-secret-access-key"
+  },
+  {
+    "bucket": "cnpg-gitlab",
+    "keyId": "GK9680665b2f88cadfb61f5d03",
+    "keyName": "gitlab-cnpg",
+    "secret": "gitlab-cnpg-backup-secret-access-key"
   }
 ]

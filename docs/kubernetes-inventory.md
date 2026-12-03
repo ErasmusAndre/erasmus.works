@@ -8,6 +8,7 @@ Short reference for what is deployed in this repo.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `docmost` | Plain manifests | CNPG | VolSync | CNPG | Yes | No |  |
 | `euro-office` | Plain manifests | Bundled | None | None | No | No | Nextcloud Office backend; state is disposable |
+| `gitlab` | Plain manifests | CNPG | VolSync | CNPG | No | No | Omnibus image tuned for low memory; SSH on MetalLB `192.168.20.243`; see `docs/gitlab.md` |
 | `homepage` | Plain manifests | N/A | N/A | N/A | N/A | N/A |  |
 | `immich` | Helm based | CNPG | None | CNPG | Yes | Yes | Media stored on NAS |
 | `kudos` | Plain manifests | CNPG | None | CNPG | No | No | Private GHCR image; uploads go to Garage via `s3.erasmus.works/kudos` |

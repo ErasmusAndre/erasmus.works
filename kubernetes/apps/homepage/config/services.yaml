@@ -14,6 +14,11 @@
         href: https://docmost.erasmus.works
         siteMonitor: https://docmost.erasmus.works
         description: Collaborative wiki and docs
+    - GitLab:
+        icon: gitlab.png
+        href: https://gitlab.erasmus.works
+        siteMonitor: https://gitlab.erasmus.works
+        description: Git hosting and CI
     - AI:
         icon: open-webui.png
         href: https://ai.erasmus.works

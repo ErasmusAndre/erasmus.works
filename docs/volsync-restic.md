@@ -23,6 +23,7 @@ Current backup PVCs:
 
 ```text
 app-docmost/volsync-repository
+app-gitlab/volsync-repository
 app-media/volsync-repository
 app-nextcloud/volsync-repository
 app-ntfy/volsync-repository
@@ -42,6 +43,9 @@ Backup schedule:
 03:45  radarr-config VolSync
 03:50  jellyfin-config VolSync
 03:55  ntfy-data VolSync
+04:10  gitlab-postgres CNPG backup
+04:15  gitlab-config VolSync
+04:20  gitlab-data VolSync
 ```
 
 The backups are grouped by app where needed, while still staggering apps to

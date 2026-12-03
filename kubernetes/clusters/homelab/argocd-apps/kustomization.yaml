@@ -9,6 +9,7 @@ resources:
   - ai-browser/application.yaml
   - docmost/application.yaml
   - euro-office/application.yaml
+  - gitlab/application.yaml
   - immich/application.yaml
   - kudos/application.yaml
   - kudos-dev/application.yaml

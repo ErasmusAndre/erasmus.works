@@ -56,6 +56,8 @@ customDNS:
     # `homelab` covers the bare name and every subdomain (replaces AdGuard's *.homelab)
     homelab: 192.168.20.241
     talos01.homelab: 192.168.20.33
+    # git over SSH; the web UI stays on gitlab.erasmus.works
+    gitlab-ssh.homelab: 192.168.20.243
     truenas.homelab: 192.168.20.40
     victus: 192.168.178.81
 

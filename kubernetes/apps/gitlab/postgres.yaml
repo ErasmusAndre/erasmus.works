@@ -1,0 +1,57 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: gitlab-postgres
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  instances: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  monitoring:
+    enablePodMonitor: true
+  storage:
+    size: 10Gi
+    storageClass: longhorn
+  backup:
+    barmanObjectStore:
+      destinationPath: s3://cnpg-gitlab
+      endpointURL: http://garage.garage.svc.cluster.local:3900
+      serverName: gitlab-postgres
+      s3Credentials:
+        accessKeyId:
+          name: gitlab-postgres-backup-s3
+          key: ACCESS_KEY_ID
+        secretAccessKey:
+          name: gitlab-postgres-backup-s3
+          key: ACCESS_SECRET_KEY
+      wal:
+        compression: gzip
+    retentionPolicy: "30d"
+  # First deploy starts empty. To rebuild from backups, switch to `recovery` like docmost.
+  bootstrap:
+    initdb:
+      database: gitlab
+      owner: gitlab
+      secret:
+        name: gitlab-postgres-auth
+      # GitLab can't create these itself: extensions need a superuser.
+      postInitApplicationSQL:
+        - CREATE EXTENSION IF NOT EXISTS pg_trgm;
+        - CREATE EXTENSION IF NOT EXISTS btree_gist;
+        - CREATE EXTENSION IF NOT EXISTS amcheck;
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: gitlab-postgres-backup
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  schedule: "0 10 4 * * *" # every day at 4:10am
+  immediate: true
+  backupOwnerReference: cluster
+  cluster:
+    name: gitlab-postgres

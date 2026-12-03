@@ -1,0 +1,115 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: gitlab-config-restic-config
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  refreshInterval: 24h
+  secretStoreRef:
+    name: bitwarden-secrets-manager
+    kind: ClusterSecretStore
+  target:
+    name: gitlab-config-restic-config
+    creationPolicy: Owner
+    deletionPolicy: Retain
+    template:
+      engineVersion: v2
+      mergePolicy: Replace
+      type: Opaque
+      data:
+        RESTIC_REPOSITORY: /mnt/repo/gitlab-config
+        RESTIC_PASSWORD: "{{ .restic_password }}"
+  data:
+    - secretKey: restic_password
+      remoteRef:
+        conversionStrategy: Default
+        decodingStrategy: None
+        key: volsync-restic-password
+        metadataPolicy: None
+        nullBytePolicy: Ignore
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: gitlab-config
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  sourcePVC: gitlab-config
+  trigger:
+    schedule: "15 4 * * *" # Every day at 4:15 AM
+  restic:
+    # Reuse the same policy for other app PVCs and only change the PVC name
+    # and RESTIC_REPOSITORY path in the companion ExternalSecret above.
+    repository: gitlab-config-restic-config
+    copyMethod: Direct
+    pruneIntervalDays: 7
+    cacheCapacity: 2Gi
+    retain:
+      daily: 7
+      weekly: 4
+      monthly: 3
+    moverVolumes:
+      - mountPath: repo
+        volumeSource:
+          persistentVolumeClaim:
+            claimName: volsync-repository
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: gitlab-data-restic-config
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  refreshInterval: 24h
+  secretStoreRef:
+    name: bitwarden-secrets-manager
+    kind: ClusterSecretStore
+  target:
+    name: gitlab-data-restic-config
+    creationPolicy: Owner
+    deletionPolicy: Retain
+    template:
+      engineVersion: v2
+      mergePolicy: Replace
+      type: Opaque
+      data:
+        RESTIC_REPOSITORY: /mnt/repo/gitlab-data
+        RESTIC_PASSWORD: "{{ .restic_password }}"
+  data:
+    - secretKey: restic_password
+      remoteRef:
+        conversionStrategy: Default
+        decodingStrategy: None
+        key: volsync-restic-password
+        metadataPolicy: None
+        nullBytePolicy: Ignore
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: gitlab-data
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  sourcePVC: gitlab-data
+  trigger:
+    schedule: "20 4 * * *" # Every day at 4:20 AM
+  restic:
+    # Reuse the same policy for other app PVCs and only change the PVC name
+    # and RESTIC_REPOSITORY path in the companion ExternalSecret above.
+    repository: gitlab-data-restic-config
+    copyMethod: Direct
+    pruneIntervalDays: 7
+    cacheCapacity: 2Gi
+    retain:
+      daily: 7
+      weekly: 4
+      monthly: 3
+    moverVolumes:
+      - mountPath: repo
+        volumeSource:
+          persistentVolumeClaim:
+            claimName: volsync-repository

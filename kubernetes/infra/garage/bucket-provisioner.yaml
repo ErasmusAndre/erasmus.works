@@ -47,6 +47,13 @@ spec:
         key: ai-cnpg-backup-secret-access-key
         metadataPolicy: None
         nullBytePolicy: Ignore
+    - secretKey: gitlab-cnpg-backup-secret-access-key
+      remoteRef:
+        conversionStrategy: Default
+        decodingStrategy: None
+        key: gitlab-cnpg-backup-secret-access-key
+        metadataPolicy: None
+        nullBytePolicy: Ignore
 ---
 apiVersion: batch/v1
 kind: Job

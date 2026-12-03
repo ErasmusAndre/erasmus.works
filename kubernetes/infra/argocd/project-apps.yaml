@@ -24,6 +24,8 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: app-euro-office
       server: https://kubernetes.default.svc
+    - namespace: app-gitlab
+      server: https://kubernetes.default.svc
     - namespace: app-homepage
       server: https://kubernetes.default.svc
     - namespace: app-immich

@@ -8,6 +8,8 @@ resources:
   - nfs-backup-pvc-app-ai.yaml
   - nfs-backup-pv-app-docmost.yaml
   - nfs-backup-pvc-app-docmost.yaml
+  - nfs-backup-pv-app-gitlab.yaml
+  - nfs-backup-pvc-app-gitlab.yaml
   - nfs-backup-pv-app-media.yaml
   - nfs-backup-pvc-app-media.yaml
   - nfs-backup-pv-app-nextcloud.yaml

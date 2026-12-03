@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: app-gitlab
+resources:
+  - externalsecrets.yaml
+  - postgres.yaml
+  - app.yaml
+  - volsync.yaml

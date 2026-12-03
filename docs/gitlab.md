@@ -1,0 +1,58 @@
+# GitLab
+
+GitLab CE runs as the single-container Omnibus image in `app-gitlab`, tuned per GitLab's
+memory-constrained guide (single-process Puma, 10 Sidekiq threads, bundled Prometheus and
+exporters off). Expect about 2.5–3 GiB resident. The cloud-native Helm chart needs a lot more
+memory spread over many pods, so it is not used here.
+
+- Web: `https://gitlab.erasmus.works` (Cloudflare tunnel → Envoy). There is no `gitlab.homelab`
+  web route: GitLab rejects logins from any host other than `external_url`.
+- SSH: `git@gitlab-ssh.homelab` → MetalLB `192.168.20.243:22`, LAN only.
+- Database: CNPG `gitlab-postgres`, backed up to Garage `cnpg-gitlab`. Redis is bundled.
+- Volumes: `gitlab-config` (`/etc/gitlab`) and `gitlab-data` (`/var/opt/gitlab`), both VolSync.
+
+## First Deploy
+
+1. Create the Bitwarden secrets:
+
+   ```bash
+   ./linux/bws-secrets.sh create gitlab-postgres-password:hex gitlab-cnpg-backup-secret-access-key:hex gitlab-root-password:hex
+   ./linux/bws-secrets.sh missing kubernetes/apps/gitlab
+   ```
+
+2. Add the public hostname `gitlab.erasmus.works` to the Cloudflare tunnel in the Zero Trust
+   dashboard (same as other public apps).
+3. Commit and let Argo sync `infra` (namespace, Garage bucket, NFS PV, Blocky entry), then `gitlab`.
+4. The first start loads the schema and seeds the database. It takes 5–15 minutes, and the
+   startup probe allows 20:
+
+   ```bash
+   kubectl --kubeconfig talos/kubeconfig -n app-gitlab logs deploy/gitlab -f
+   ```
+
+5. Log in as `root` with the `gitlab-root-password` value. Then, in Admin → Settings → General →
+   Sign-up restrictions, turn sign-ups off (or keep admin approval on). In Admin → Settings →
+   Metrics and profiling, turn off Prometheus metrics too.
+
+If the pod comes up but login says the database is not set up, seed it once by hand:
+
+```bash
+kubectl --kubeconfig talos/kubeconfig -n app-gitlab exec deploy/gitlab -- gitlab-rake gitlab:db:configure
+```
+
+## Config
+
+All `gitlab.rb` settings live in `GITLAB_OMNIBUS_CONFIG` in `kubernetes/apps/gitlab/app.yaml`, and
+GitLab applies them on every start. Leave `/etc/gitlab/gitlab.rb` on the PVC at its defaults.
+
+## Recovery
+
+`/etc/gitlab/gitlab-secrets.json` (on `gitlab-config`) holds the keys that encrypt CI variables,
+2FA secrets and runner tokens. A restored database is only usable with the matching file, so
+restore `gitlab-config` together with the CNPG backup from the same night.
+
+## Upgrades
+
+Renovate bumps `gitlab/gitlab-ce`. GitLab only supports upgrading through required stops: check
+the [upgrade path tool](https://gitlab-com.gitlab.io/support/toolbox/upgrade-path/) before
+merging a minor or major jump. Patch releases are safe.
