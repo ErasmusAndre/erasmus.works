@@ -41,16 +41,17 @@ any player and reset data, so the hostname must never be reachable around Access
   `Homelab-Admin` policy.
 - Zero Trust → Networks → Tunnels → the homelab tunnel → Public Hostnames: a wildcard
   `*.erasmus.works` → `http://homelab-envoy.envoy-gateway-system.svc.cluster.local:80`, so new
-  preview hostnames need no dashboard step. Hostnames listed explicitly keep priority. Note that
-  any HTTPRoute is now published as soon as external-dns creates its record.
+  preview hostnames need no dashboard step. It is the last route, so the explicit ones still
+  match first. Adding it also created a wildcard DNS record `*.erasmus.works` → the tunnel, so
+  unknown subdomains get Envoy's 404, and any new HTTPRoute is public without a dashboard step.
 - On the LAN, Envoy at `192.168.20.241` serves any Host header without Access, as for every other
   app behind Access only.
 
 ## First setup
 
 1. Bitwarden: `kudos-preview-s3-secret-access-key` (hex) and `argocd-gitlab-kudos-token`, a GitLab
-   project access token on erasmusworks/kudos (Settings → Access tokens: role Reporter, scope
-   `read_api`):
+   project access token `argocd-kudos-preview` on erasmusworks/kudos (role Reporter, scope
+   `read_api`, expires 2027-12-01: renew it before then):
 
    ```bash
    ./linux/bws-secrets.sh create kudos-preview-s3-secret-access-key:hex argocd-gitlab-kudos-token:prompt
