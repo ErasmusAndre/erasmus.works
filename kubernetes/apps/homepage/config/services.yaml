@@ -16,7 +16,7 @@
         description: Collaborative wiki and docs
     - GitLab:
         icon: gitlab.png
-        href: https://gitlab.erasmus.works
+        href: https://gitlab.erasmus.works/erasmusworks
         siteMonitor: https://gitlab.erasmus.works
         description: Git hosting and CI
     - AI:
