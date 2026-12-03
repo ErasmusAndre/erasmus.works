@@ -1,0 +1,37 @@
+# In-cluster address: the public hostname is behind Cloudflare Access.
+gitlabUrl: http://gitlab.app-gitlab.svc.cluster.local/
+
+# The cluster is small and a Next.js build is heavy, so two jobs at a time.
+concurrent: 2
+
+rbac:
+  create: true
+serviceAccount:
+  create: true
+
+runners:
+  # Instance runner created in GitLab (Admin → CI/CD → Runners); the glrt- token is in Bitwarden.
+  secret: gitlab-runner-token
+  config: |
+    [[runners]]
+      clone_url = "http://gitlab.app-gitlab.svc.cluster.local"
+      [runners.kubernetes]
+        namespace = "{{ .Release.Namespace }}"
+        image = "alpine:3.22"
+        # docker:dind services (tests and image builds).
+        privileged = true
+        cpu_request = "500m"
+        memory_request = "1Gi"
+        service_cpu_request = "100m"
+        service_memory_request = "256Mi"
+        helper_cpu_request = "50m"
+        helper_memory_request = "64Mi"
+        # dind can't run overlay2 on the container's own overlay root.
+        [[runners.kubernetes.volumes.empty_dir]]
+          name = "docker-data"
+          mount_path = "/var/lib/docker"
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 64Mi

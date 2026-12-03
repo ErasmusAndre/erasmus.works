@@ -8,6 +8,7 @@ metadata:
 spec:
   sourceRepos:
     - https://github.com/ErasmusAndre/erasmus.works.git
+    - https://charts.gitlab.io
     - https://charts.goauthentik.io
     - https://helm.openwebui.com
     - ghcr.io/immich-app/immich-charts
@@ -25,6 +26,8 @@ spec:
     - namespace: app-euro-office
       server: https://kubernetes.default.svc
     - namespace: app-gitlab
+      server: https://kubernetes.default.svc
+    - namespace: app-gitlab-runner
       server: https://kubernetes.default.svc
     - namespace: app-homepage
       server: https://kubernetes.default.svc

@@ -10,6 +10,7 @@ resources:
   - docmost/application.yaml
   - euro-office/application.yaml
   - gitlab/application.yaml
+  - gitlab-runner/application.yaml
   - immich/application.yaml
   - kudos/application.yaml
   - kudos-dev/application.yaml
