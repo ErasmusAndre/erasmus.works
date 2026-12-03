@@ -69,7 +69,10 @@ GitLab applies them on every start. Leave `/etc/gitlab/gitlab.rb` on the PVC at 
 ## CI and the AI Agent
 
 The runner (`kubernetes/apps/gitlab-runner/`) is one instance runner with the Kubernetes executor:
-two jobs at a time, privileged for docker:dind, with CPU and memory limits per job pod. It talks to
+two jobs at a time, privileged for docker:dind, with CPU and memory limits per job pod. Containers
+that dind starts are not counted in those limits (they land outside the pod's cgroup), so heavy work
+such as image builds should not run in dind; kudos builds with rootless BuildKit. Jobs request 2Gi,
+prefer talos-node-2 and wait up to 30 minutes for room. It talks to
 GitLab in-cluster, because Cloudflare Access blocks the public hostname for tokens.
 
 Kudos hands issues labelled `ai::ready` to Claude Code in CI (`docs/ai-agent.md` in the kudos repo).

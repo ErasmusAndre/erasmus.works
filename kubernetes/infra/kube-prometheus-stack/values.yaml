@@ -4,6 +4,14 @@ prometheus:
     podMonitorSelectorNilUsesHelmValues: false
     retention: 15d
     retentionSize: 18GB
+    # Uses 1.3-2Gi. Without a request it was BestEffort: invisible to the scheduler and the first
+    # pod the node kills when memory runs out.
+    resources:
+      requests:
+        cpu: 100m
+        memory: 1536Mi
+      limits:
+        memory: 3Gi
     storageSpec:
       volumeClaimTemplate:
         spec:
@@ -102,6 +110,13 @@ kube-state-metrics:
                     valueFrom:
                       - lastSyncTime
 grafana:
+  # Uses 0.9-1.5Gi; a request makes the scheduler count it.
+  resources:
+    requests:
+      cpu: 50m
+      memory: 1Gi
+    limits:
+      memory: 2Gi
   deploymentStrategy:
     type: RollingUpdate
     rollingUpdate:

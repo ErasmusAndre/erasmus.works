@@ -1,0 +1,12 @@
+# Evict pods while the node still has 500Mi free, instead of the kubelet default of 100Mi. At 100Mi
+# the control plane stalls first (etcd and the API server failed health checks during a CI build).
+# Setting evictionHard replaces all default thresholds, so the disk ones are repeated unchanged.
+machine:
+  kubelet:
+    extraConfig:
+      evictionHard:
+        memory.available: 500Mi
+        nodefs.available: 10%
+        nodefs.inodesFree: 5%
+        imagefs.available: 15%
+        imagefs.inodesFree: 5%

@@ -64,9 +64,10 @@ machine-learning:
           securityContext:
             allowPrivilegeEscalation: false
           resources:
+            # Uses about 1Gi with the models loaded, peaks around 2Gi. 4Gi reserved half of node 2.
             requests:
               cpu: 500m
-              memory: 4Gi
+              memory: 2560Mi
             limits:
               cpu: "6"
               memory: 6Gi

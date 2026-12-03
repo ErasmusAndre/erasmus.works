@@ -20,8 +20,13 @@ runners:
         image = "alpine:3.22"
         # docker:dind services (tests and image builds).
         privileged = true
+        # Wait for a node with room instead of failing after the default 3 minutes: with honest
+        # memory requests a job can sit Pending while the other one runs.
+        poll_timeout = 1800
         cpu_request = "500m"
-        memory_request = "1Gi"
+        # Close to real use (a Next.js build or the test run peaks around 2-3Gi), so the scheduler
+        # doesn't place a job on a node that can't hold it. 1Gi let two jobs overcommit node 1.
+        memory_request = "2Gi"
         service_cpu_request = "100m"
         service_memory_request = "256Mi"
         helper_cpu_request = "50m"
@@ -38,6 +43,18 @@ runners:
         [[runners.kubernetes.volumes.empty_dir]]
           name = "docker-data"
           mount_path = "/var/lib/docker"
+        # Keep jobs off the control plane when talos-node-2 has room: a build next to GitLab, etcd
+        # and the API server ran node 1 out of memory. Containers started by dind are not counted
+        # in the pod's limits, so the kudos image build no longer uses dind (rootless BuildKit).
+        [runners.kubernetes.affinity]
+          [runners.kubernetes.affinity.node_affinity]
+            [[runners.kubernetes.affinity.node_affinity.preferred_during_scheduling_ignored_during_execution]]
+              weight = 100
+              [runners.kubernetes.affinity.node_affinity.preferred_during_scheduling_ignored_during_execution.preference]
+                [[runners.kubernetes.affinity.node_affinity.preferred_during_scheduling_ignored_during_execution.preference.match_expressions]]
+                  key = "kubernetes.io/hostname"
+                  operator = "In"
+                  values = ["talos-node-2"]
 
 resources:
   requests:

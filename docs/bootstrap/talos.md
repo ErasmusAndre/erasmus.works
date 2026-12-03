@@ -17,6 +17,7 @@
 - `talos/patches/longhorn-host-path.yaml`: kubelet mount needed for Longhorn nodes
 - `talos/patches/filesystem-trim.yaml`: weekly SSD trim (Talos 1.14+), applied to all nodes
 - `talos/patches/flannel-network-policies.yaml`: NetworkPolicy enforcement in Flannel (Talos 1.14+), control plane only; moves `cluster.network` to `KubeNetworkConfig`. Takes effect after `upgrade-k8s` re-applies the bootstrap manifests
+- `talos/patches/kubelet-memory-eviction.yaml`: kubelet evicts pods at 500Mi free memory instead of 100Mi, so the node never runs dry enough to stall etcd and the API server; all nodes. Apply with `talosctl patch mc --nodes <ip> --endpoints 192.168.20.33 --talosconfig ./talos/node-01/talosconfig --patch @talos/patches/kubelet-memory-eviction.yaml` (restarts the kubelet, not the node); allocatable memory drops by 400Mi
 - `talos/image-factory/schematic.yaml`: Talos system extensions for all nodes (Longhorn, Intel GPU)
 
 ## Add A Worker Node
