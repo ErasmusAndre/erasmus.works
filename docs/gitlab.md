@@ -33,7 +33,9 @@ memory spread over many pods, so it is not used here.
    kubectl --kubeconfig talos/kubeconfig -n app-gitlab logs deploy/gitlab -f
    ```
 
-5. Log in as `root` with the `gitlab-root-password` value. Then, in Admin → Settings → General →
+5. Log in as `root` with the `gitlab-root-password` value. In Admin → Users → Administrator → Edit,
+   change the email from the `@example.com` placeholder to `admin@erasmus.works` (SMTP2GO bounces
+   `example.com`). Then, in Admin → Settings → General →
    Sign-up restrictions, turn sign-ups off (or keep admin approval on). In Admin → Settings →
    Metrics and profiling, turn off Prometheus metrics too.
 
@@ -49,9 +51,10 @@ GitLab offers "Authentik" on its login page (`kubernetes/infra/authentik/bluepri
 bound to `ErasmusWorksAdmin` in `access.yaml`). The client secret is the Bitwarden secret
 `gitlab-oauth2-client-secret`, read by both `authentik-env` and `gitlab-app-secrets`.
 
-The first Authentik login creates a new GitLab user from the Authentik username. GitLab CE can't
-take admin rights from OIDC groups, so as `root`, open Admin → Users → that user → Edit and set
-Access level to Administrator. Keep the root password: it's the way in when Authentik is down.
+The first Authentik login creates a regular GitLab user from the Authentik username. `root`
+(password login, email `admin@erasmus.works`) stays the only administrator and is the way in when
+Authentik is down. GitLab CE can't take admin rights from OIDC groups: to give an SSO user more,
+do it as `root` in Admin → Users.
 
 ## Config
 
