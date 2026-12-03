@@ -7,6 +7,9 @@ memory spread over many pods, so it is not used here.
 
 - Web: `https://gitlab.erasmus.works` (Cloudflare tunnel → Envoy). There is no `gitlab.homelab`
   web route: GitLab rejects logins from any host other than `external_url`.
+- Cloudflare Access (`Homelab-Admin` policy, set in the Zero Trust dashboard, not in Git) guards the
+  public hostname. That blocks git over HTTPS, API tokens and webhooks from outside; use SSH, or add
+  a Bypass path like ArgoCD's `/api/webhook`.
 - SSH: `git@gitlab-ssh.homelab` → MetalLB `192.168.20.243:22`, LAN only.
 - Database: CNPG `gitlab-postgres`, backed up to Garage `cnpg-gitlab`. Redis is bundled.
 - Volumes: `gitlab-config` (`/etc/gitlab`) and `gitlab-data` (`/var/opt/gitlab`), both VolSync.
