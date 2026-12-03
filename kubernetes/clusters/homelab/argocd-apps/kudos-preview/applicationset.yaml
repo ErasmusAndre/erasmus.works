@@ -1,0 +1,84 @@
+# One kudos preview per open merge request into acceptance on gitlab.erasmus.works:
+# https://kudos-mr-<MR number>.erasmus.works, from kubernetes/apps/kudos-preview with the MR's
+# image (kudos CI publishes sha-<short> for MR pipelines). When the MR is merged or closed the
+# generator drops it, Argo deletes the Application, and the finalizer deletes everything in it,
+# namespace and database included. See docs/kudos-preview.md.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: kudos-preview
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - pullRequest:
+        gitlab:
+          # In-cluster: Cloudflare Access guards the public hostname.
+          api: http://gitlab.app-gitlab.svc.cluster.local
+          project: erasmusworks/kudos
+          tokenRef:
+            secretName: argocd-gitlab-kudos
+            key: token
+          pullRequestState: opened
+        filters:
+          - targetBranchMatch: ^acceptance$
+        # Polls GitLab for new MRs and pushes; the image itself lands a few minutes later.
+        requeueAfterSeconds: 120
+  template:
+    metadata:
+      name: kudos-mr-{{ .number }}
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: apps
+      source:
+        repoURL: https://github.com/ErasmusAndre/erasmus.works.git
+        targetRevision: main
+        path: kubernetes/apps/kudos-preview
+        kustomize:
+          images:
+            - ghcr.io/erasmusandre/kudos:sha-{{ .head_short_sha_7 }}
+          patches:
+            - target:
+                kind: Namespace
+                name: app-kudos-mr-0
+              patch: |
+                - op: replace
+                  path: /metadata/name
+                  value: app-kudos-mr-{{ .number }}
+            - target:
+                kind: HTTPRoute
+                name: kudos
+              patch: |
+                - op: replace
+                  path: /spec/hostnames
+                  value:
+                    - kudos-mr-{{ .number }}.erasmus.works
+            - target:
+                kind: Deployment
+                name: kudos
+              patch: |
+                apiVersion: apps/v1
+                kind: Deployment
+                metadata:
+                  name: kudos
+                spec:
+                  template:
+                    spec:
+                      containers:
+                        - name: kudos
+                          env:
+                            - name: AUTH_URL
+                              value: https://kudos-mr-{{ .number }}.erasmus.works
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: app-kudos-mr-{{ .number }}
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - ServerSideApply=true

@@ -4,7 +4,8 @@
 # (bucket-provisioner.yaml).
 #
 # Each entry: bucket, keyId (GK + 24 hex, also referenced by the app's manifests), keyName,
-# secret (a Bitwarden key, mounted as a file under $KEYS_DIR), optional corsOrigins.
+# secret (a Bitwarden key, mounted as a file under $KEYS_DIR), optional corsOrigins, optional
+# expireDays (Garage deletes objects that much older; its lifecycle worker runs once a day).
 set -eu
 
 ADMIN="${GARAGE_ADMIN_URL:-http://garage.garage.svc.cluster.local:3903}"
@@ -12,6 +13,12 @@ S3="${GARAGE_S3_URL:-http://garage.garage.svc.cluster.local:3900}"
 REGION="${GARAGE_S3_REGION:-us-east-1}" # must equal s3_region in garage.toml
 CONFIG="${BUCKETS_CONFIG:-/config/buckets.json}"
 KEYS_DIR="${KEYS_DIR:-/keys}"
+
+s3put() { # bucket subresource xml key_id secret: an S3 config PUT, signed with the bucket's key
+  curl -fsS -X PUT --aws-sigv4 "aws:amz:$REGION:s3" --user "$4:$5" \
+    -H "Content-MD5: $(printf '%s' "$3" | openssl md5 -binary | base64)" \
+    -H "Content-Type: application/xml" --data-binary "$3" "$S3/$1?$2" >/dev/null
+}
 
 api() { # method endpoint [json]
   curl -fsS -X "$1" -H "Authorization: Bearer $GARAGE_ADMIN_TOKEN" -H "Content-Type: application/json" \
@@ -48,9 +55,14 @@ jq -c '.[]' "$CONFIG" | while read -r entry; do
   origins=$(get '.corsOrigins // [] | map("<AllowedOrigin>\(.)</AllowedOrigin>") | join("")')
   if [ -n "$origins" ]; then
     cors="<CORSConfiguration><CORSRule>$origins<AllowedMethod>GET</AllowedMethod><AllowedMethod>PUT</AllowedMethod><AllowedMethod>HEAD</AllowedMethod><AllowedHeader>*</AllowedHeader><ExposeHeader>ETag</ExposeHeader><MaxAgeSeconds>3600</MaxAgeSeconds></CORSRule></CORSConfiguration>"
-    curl -fsS -X PUT --aws-sigv4 "aws:amz:$REGION:s3" --user "$key_id:$secret" \
-      -H "Content-MD5: $(printf '%s' "$cors" | openssl md5 -binary | base64)" \
-      -H "Content-Type: application/xml" --data-binary "$cors" "$S3/$bucket?cors" >/dev/null
+    s3put "$bucket" cors "$cors" "$key_id" "$secret"
+  fi
+
+  # Buckets of short-lived environments (previews) clean themselves up.
+  days=$(get '.expireDays // empty')
+  if [ -n "$days" ]; then
+    lifecycle="<LifecycleConfiguration><Rule><ID>expire</ID><Status>Enabled</Status><Expiration><Days>$days</Days></Expiration><AbortIncompleteMultipartUpload><DaysAfterInitiation>1</DaysAfterInitiation></AbortIncompleteMultipartUpload></Rule></LifecycleConfiguration>"
+    s3put "$bucket" lifecycle "$lifecycle" "$key_id" "$secret"
   fi
   echo "$bucket: ok"
 done

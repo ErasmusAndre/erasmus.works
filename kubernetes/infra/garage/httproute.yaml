@@ -25,6 +25,9 @@ spec:
         - path:
             type: PathPrefix
             value: /kudos-dev
+        - path:
+            type: PathPrefix
+            value: /kudos-preview
       timeouts:
         # Envoy's default 15s route timeout would cut off slow mobile uploads.
         request: 0s

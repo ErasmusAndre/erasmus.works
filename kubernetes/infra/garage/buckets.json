@@ -24,6 +24,16 @@
     ]
   },
   {
+    "bucket": "kudos-preview",
+    "keyId": "GK6acef718020ea76663e6a748",
+    "keyName": "kudos-preview-app",
+    "secret": "kudos-preview-s3-secret-access-key",
+    "corsOrigins": [
+      "*"
+    ],
+    "expireDays": 30
+  },
+  {
     "bucket": "cnpg-ai",
     "keyId": "GKb09f8e1209e712a593c52e90",
     "keyName": "ai-cnpg",

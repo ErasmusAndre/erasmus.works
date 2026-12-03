@@ -37,6 +37,9 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: app-kudos-dev
       server: https://kubernetes.default.svc
+    # One namespace per kudos merge request preview (kudos-preview ApplicationSet).
+    - namespace: app-kudos-mr-*
+      server: https://kubernetes.default.svc
     - namespace: app-landing
       server: https://kubernetes.default.svc
     - namespace: app-media

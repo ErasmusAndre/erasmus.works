@@ -1,0 +1,8 @@
+# Part of the Application (not CreateNamespace), so deleting the preview deletes the namespace
+# and everything left in it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: app-kudos-mr-0
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"

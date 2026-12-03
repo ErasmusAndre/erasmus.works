@@ -1,0 +1,187 @@
+# Preview of one merge request, with TEST_CLOCK on: /dev scenarios, one-tap logins and a movable
+# clock. Cloudflare Access (kudos-mr-*.erasmus.works, set in the Zero Trust dashboard) is the
+# only gate, so the host is only published through the tunnel.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kudos
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  # The test clock and captured sign-in links live in process memory: keep one replica.
+  replicas: 1
+  # A new commit's image is only published after its tests pass, minutes after Argo sees the
+  # commit. Keep the old pod serving until the new one is ready instead of a blank preview, and
+  # only count as stuck (Degraded, ntfy alert) once the image is 20 minutes late.
+  progressDeadlineSeconds: 1200
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: kudos
+  template:
+    metadata:
+      labels:
+        app: kudos
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 15
+      initContainers:
+        - name: wait-for-postgres
+          image: busybox:1.38
+          command:
+            - sh
+            - -c
+            - until nc -z kudos-postgres-rw 5432; do sleep 2; done
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+        # The ApplicationSet sets both kudos tags to the MR's commit.
+        - name: migrate
+          image: ghcr.io/erasmusandre/kudos:sha-0000000
+          command:
+            - npm
+            - run
+            - db:migrate
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: kudos-postgres-app
+                  key: uri
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      containers:
+        - name: kudos
+          image: ghcr.io/erasmusandre/kudos:sha-0000000
+          envFrom:
+            - secretRef:
+                name: kudos-app-secrets
+          env:
+            - name: TEST_CLOCK
+              value: "true"
+            # Sample players in /dev scenarios (game master first).
+            - name: SEED_PLAYER_NAMES
+              value: André,Debby,Hennie,Rian,Jelte,Franna,Lynette,Oupa
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: kudos-postgres-app
+                  key: uri
+            # Set per MR by the ApplicationSet.
+            - name: AUTH_URL
+              value: https://kudos-mr-0.erasmus.works
+            - name: AUTH_SMTP_URL
+              value: smtp://mailpit:1025
+            - name: AUTH_EMAIL_FROM
+              value: Kudos Preview <kudos-dev@erasmus.works>
+            - name: S3_ENDPOINT
+              value: http://garage.garage.svc.cluster.local:3900
+            - name: S3_PUBLIC_ENDPOINT
+              value: https://s3.erasmus.works
+            # Must equal s3_region in kubernetes/infra/garage/garage.toml.
+            - name: S3_REGION
+              value: us-east-1
+            # Shared by all previews; Garage expires its objects (infra/garage/buckets.json).
+            - name: S3_BUCKET
+              value: kudos-preview
+            - name: S3_FORCE_PATH_STYLE
+              value: "true"
+            - name: FEEDBACK_NTFY_URL
+              value: http://ntfy.app-ntfy.svc.cluster.local:8080/kudos-dev-feedback
+            - name: VAPID_SUBJECT
+              value: mailto:no-reply@erasmus.works
+          ports:
+            - name: http
+              containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/live
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kudos
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  selector:
+    app: kudos
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: kudos
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+    external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
+spec:
+  parentRefs:
+    - name: homelab
+      namespace: envoy-gateway-system
+      group: gateway.networking.k8s.io
+      kind: Gateway
+  # Set per MR by the ApplicationSet.
+  hostnames:
+    - kudos-mr-0.erasmus.works
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /mail
+      backendRefs:
+        - name: mailpit
+          group: ""
+          kind: Service
+          port: 8025
+          weight: 1
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      timeouts:
+        # Envoy's default 15s route timeout would cut the live-update stream.
+        request: 0s
+      backendRefs:
+        - name: kudos
+          group: ""
+          kind: Service
+          port: 3000
+          weight: 1
