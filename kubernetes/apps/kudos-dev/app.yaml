@@ -81,6 +81,9 @@ spec:
               value: Erasmus.works
             - name: OPERATOR_EMAIL
               value: inbox@erasmus.works
+            # Admins: moderate reports at /admin and add bots in their trips (SPEC §3.9, §3.12).
+            - name: ADMIN_EMAILS
+              value: shopping@erasmus.works,inbox@erasmus.works
             - name: S3_ENDPOINT
               value: http://garage.garage.svc.cluster.local:3900
             - name: S3_PUBLIC_ENDPOINT
