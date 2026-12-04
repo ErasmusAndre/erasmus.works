@@ -76,6 +76,11 @@ spec:
               value: smtp://mailpit:1025
             - name: AUTH_EMAIL_FROM
               value: Kudos Dev <kudos-dev@erasmus.works>
+            # Who runs the app, on its privacy policy (/privacy).
+            - name: OPERATOR_NAME
+              value: Erasmus.works
+            - name: OPERATOR_EMAIL
+              value: inbox@erasmus.works
             - name: S3_ENDPOINT
               value: http://garage.garage.svc.cluster.local:3900
             - name: S3_PUBLIC_ENDPOINT

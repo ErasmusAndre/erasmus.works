@@ -60,6 +60,11 @@ spec:
               value: https://kudos.erasmus.works
             - name: AUTH_EMAIL_FROM
               value: Kudos <no-reply@erasmus.works>
+            # Who runs the app, on its privacy policy (/privacy).
+            - name: OPERATOR_NAME
+              value: Erasmus.works
+            - name: OPERATOR_EMAIL
+              value: inbox@erasmus.works
             - name: S3_ENDPOINT
               value: http://garage.garage.svc.cluster.local:3900
             - name: S3_PUBLIC_ENDPOINT
