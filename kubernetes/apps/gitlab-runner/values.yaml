@@ -1,8 +1,11 @@
 # In-cluster address: the public hostname is behind Cloudflare Access.
 gitlabUrl: http://gitlab.app-gitlab.svc.cluster.local/
 
-# The cluster is small and a Next.js build is heavy, so two jobs at a time.
-concurrent: 2
+# Jobs the runner takes at once. Memory requests (below) decide how many really run: on this small
+# cluster two heavy jobs (Next.js build, tests, the AI agent) fill it, and the rest wait Pending
+# for a node with room. The extra slots let light jobs (ai-dispatch, retags, deploy bumps) start
+# right away instead of queueing behind a build.
+concurrent: 6
 
 rbac:
   create: true
@@ -21,8 +24,9 @@ runners:
         # docker:dind services (tests and image builds).
         privileged = true
         # Wait for a node with room instead of failing after the default 3 minutes: with honest
-        # memory requests a job can sit Pending while the other one runs.
-        poll_timeout = 1800
+        # memory requests a heavy job can sit Pending while others run. An hour covers waiting
+        # behind a build and an agent run (the ai-issue job times out at 60 minutes).
+        poll_timeout = 3600
         cpu_request = "500m"
         # Close to real use (a Next.js build or the test run peaks around 2-3Gi), so the scheduler
         # doesn't place a job on a node that can't hold it. 1Gi let two jobs overcommit node 1.
