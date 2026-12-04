@@ -36,7 +36,7 @@ Short reference for what is deployed in this repo.
 | `longhorn` | Helm based | Yes | Yes |  |
 | `metallb` | Plain manifests | No | N/A |  |
 | `status` | Plain manifests | N/A | No | Intentionally not behind SSO |
-| `umami` | Plain manifests | No | Yes | Web analytics for the landing page; Database Backups (CNPG); SSO via the `umami-sso` bridge; behind Cloudflare Access except `/script.js` and `/api/send` (Bypass app) |
+| `umami` | Plain manifests | No | Yes | Web analytics for the landing page; Database Backups (CNPG); SSO via the `umami-sso` bridge; behind Cloudflare Access except the paths in the `umami.erasmus.works tracking` Bypass app: `/script.js`, `/api/send`, and for the public share link `/share/<id>`, `/api/share/<id>`, `/api/websites/<website-id>`, `/_next`, `/images`, `/favicon.ico`, `/site.webmanifest`, `/datamaps.world.json` |
 | `victorialogs` | Helm based | N/A | N/A |  |
 | `volsync` | Helm based | Yes | N/A |  |
 | `volume-snapshots` | Helm based | N/A | N/A |  |
