@@ -69,11 +69,25 @@ GitLab applies them on every start. Leave `/etc/gitlab/gitlab.rb` on the PVC at 
 ## CI and the AI Agent
 
 The runner (`kubernetes/apps/gitlab-runner/`) is one instance runner with the Kubernetes executor:
-two jobs at a time, privileged for docker:dind, with CPU and memory limits per job pod. Containers
+up to six jobs at a time, privileged for docker:dind, with CPU and memory limits per job pod. Containers
 that dind starts are not counted in those limits (they land outside the pod's cgroup), so heavy work
-such as image builds should not run in dind; kudos builds with rootless BuildKit. Jobs request 2Gi,
-prefer talos-node-2 and wait up to 30 minutes for room. It talks to
+such as image builds should not run in dind; kudos builds with rootless BuildKit. Heavy jobs request
+2Gi, prefer talos-node-2 and wait up to an hour for room; light jobs ask for less
+(`KUBERNETES_MEMORY_REQUEST`). Both nodes are close to full on real memory use, so in practice one
+heavy job runs at a time: a second CI job needs more RAM, not lower requests. It talks to
 GitLab in-cluster, because Cloudflare Access blocks the public hostname for tokens.
+
+Job caches (`cache:` in a project's `.gitlab-ci.yml`, such as kudos' npm cache) go to the Garage
+bucket `gitlab-runner-cache`, whose objects expire after 14 days. The runner reads its key from the
+Bitwarden secret `gitlab-runner-cache-secret-access-key` (`externalsecret.yaml`); the bucket
+provisioner uses the same secret. Create it once before the first sync:
+
+```bash
+./linux/bws-secrets.sh create gitlab-runner-cache-secret-access-key:hex
+```
+
+Then let Argo sync `infra` (bucket and key) before `gitlab-runner`. A job log shows
+`Uploading cache.zip to …gitlab-runner-cache…` when it works.
 
 Kudos hands issues labelled `ai::ready` to Claude Code in CI (`docs/ai-agent.md` in the kudos repo).
 Everything for it lives in GitLab settings, not in this repo:

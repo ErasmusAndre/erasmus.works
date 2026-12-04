@@ -44,5 +44,12 @@
     "keyId": "GK9680665b2f88cadfb61f5d03",
     "keyName": "gitlab-cnpg",
     "secret": "gitlab-cnpg-backup-secret-access-key"
+  },
+  {
+    "bucket": "gitlab-runner-cache",
+    "keyId": "GK8186a731a988445dad0e0b8b",
+    "keyName": "gitlab-runner-cache",
+    "secret": "gitlab-runner-cache-secret-access-key",
+    "expireDays": 14
   }
 ]

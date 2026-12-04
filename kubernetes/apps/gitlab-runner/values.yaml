@@ -15,6 +15,10 @@ serviceAccount:
 runners:
   # Instance runner created in GitLab (Admin → CI/CD → Runners); the glrt- token is in Bitwarden.
   secret: gitlab-runner-token
+  # Shared job cache (`cache:` in .gitlab-ci.yml, e.g. kudos' npm cache) in Garage. Without it
+  # every job pod starts with an empty cache. Keys: externalsecret.yaml.
+  cache:
+    secretName: gitlab-runner-cache
   config: |
     [[runners]]
       clone_url = "http://gitlab.app-gitlab.svc.cluster.local"
@@ -63,6 +67,18 @@ runners:
                   key = "kubernetes.io/hostname"
                   operator = "In"
                   values = ["talos-node-2"]
+      # Job caches live in the Garage bucket gitlab-runner-cache (objects expire after 14 days,
+      # kubernetes/infra/garage/buckets.json); credentials come from the cache secret above.
+      # Shared: one cache per project and key, whichever runner pod made it.
+      [runners.cache]
+        Type = "s3"
+        Shared = true
+        [runners.cache.s3]
+          ServerAddress = "garage.garage.svc.cluster.local:3900"
+          BucketName = "gitlab-runner-cache"
+          BucketLocation = "us-east-1"
+          Insecure = true
+          PathStyle = true
 
 resources:
   requests:

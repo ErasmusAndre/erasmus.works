@@ -61,6 +61,13 @@ spec:
         key: gitlab-cnpg-backup-secret-access-key
         metadataPolicy: None
         nullBytePolicy: Ignore
+    - secretKey: gitlab-runner-cache-secret-access-key
+      remoteRef:
+        conversionStrategy: Default
+        decodingStrategy: None
+        key: gitlab-runner-cache-secret-access-key
+        metadataPolicy: None
+        nullBytePolicy: Ignore
 ---
 apiVersion: batch/v1
 kind: Job
