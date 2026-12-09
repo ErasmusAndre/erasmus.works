@@ -1,5 +1,6 @@
-# The whole host sits behind Authentik: TEST_CLOCK exposes /dev and /api/test/* (sign in as
-# anyone, move the clock, reset data).
+# The host sits behind Authentik: TEST_CLOCK exposes /dev and /api/test/* (sign in as anyone,
+# move the clock, reset data), and Mailpit is at /mail. Only the kudos-public route in app.yaml
+# (link previews, /you) is left out: it doesn't carry the label below.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
