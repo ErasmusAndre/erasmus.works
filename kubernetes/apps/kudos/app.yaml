@@ -85,12 +85,12 @@ spec:
             - name: VAPID_SUBJECT
               value: mailto:no-reply@roocourt.com
             # The Google Play app (Trusted Web Activity): serves /.well-known/assetlinks.json so it
-            # opens full screen. Fingerprints: the upload key, then the Play app signing key from
-            # Play Console → App integrity once the first bundle is uploaded (kudos docs/android.md).
+            # opens full screen. Fingerprints: every Play app signing key (classical, post-quantum,
+            # previous; Play Console → App integrity), then the upload key (kudos docs/android.md).
             - name: ANDROID_PACKAGE_NAME
               value: works.erasmus.roocourt
             - name: ANDROID_CERT_SHA256
-              value: 4C:81:FD:8F:72:C7:3F:7E:4D:A7:4B:33:1E:5B:CA:10:7B:E4:41:0F:7C:FB:0A:94:0B:BC:35:88:70:16:E8:4C
+              value: 23:37:8D:62:6A:A7:20:51:91:05:9A:E4:81:EA:66:CD:01:E6:B0:02:C1:BD:3B:68:72:00:82:80:21:45:D5:31,15:DB:D1:BA:40:CB:55:84:D9:EA:34:78:42:EE:3B:CD:8A:D8:40:1D:B2:8B:93:D2:7F:11:F7:C4:0E:6A:06:D0,78:62:C6:26:E5:72:77:0A:F8:04:A1:BE:11:21:69:48:70:CF:66:6D:44:78:7E:2D:66:96:DC:86:1B:92:06:4C,4C:81:FD:8F:72:C7:3F:7E:4D:A7:4B:33:1E:5B:CA:10:7B:E4:41:0F:7C:FB:0A:94:0B:BC:35:88:70:16:E8:4C
           ports:
             - name: http
               containerPort: 3000
