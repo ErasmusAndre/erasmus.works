@@ -20,3 +20,4 @@ resources:
   - nextcloud/application.yaml
   - nta-collector/application.yaml
   - ntfy/application.yaml
+  - roocourt/application.yaml

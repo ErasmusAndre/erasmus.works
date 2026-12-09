@@ -1,5 +1,5 @@
 # Catches every email the dev instance sends (test logins use @example.com addresses),
-# so nothing goes out through SMTP2GO. Inbox: https://kudos-dev.erasmus.works/mail/
+# so nothing goes out through SMTP2GO. Inbox: https://roocourt.erasmus.works/mail/
 apiVersion: apps/v1
 kind: Deployment
 metadata:

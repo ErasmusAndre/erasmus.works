@@ -11,12 +11,13 @@ Short reference for what is deployed in this repo.
 | `gitlab` | Plain manifests | CNPG | VolSync | CNPG | No | No | Omnibus image tuned for low memory; SSH on MetalLB `192.168.20.243`; see `docs/gitlab.md` |
 | `homepage` | Plain manifests | N/A | N/A | N/A | N/A | N/A |  |
 | `immich` | Helm based | CNPG | None | CNPG | Yes | Yes | Media stored on NAS |
-| `kudos` | Plain manifests | CNPG | None | CNPG | No | No | Private GHCR image; uploads go to Garage via `s3.erasmus.works/kudos` |
-| `kudos-dev` | Plain manifests | CNPG | None | None | No | Yes | Disposable test copy of kudos (`TEST_CLOCK`, `/dev`); email caught by Mailpit at `/mail` |
+| `kudos` | Plain manifests | CNPG | None | CNPG | No | No | Kangaroo Court at `play.roocourt.com` (old `kudos.erasmus.works` redirects); private GHCR image; uploads go to Garage via `s3.erasmus.works/kudos` |
+| `kudos-dev` | Plain manifests | CNPG | None | None | No | Yes | Acceptance at `roocourt.erasmus.works`: disposable test copy of kudos (`TEST_CLOCK`, `/dev`); email caught by Mailpit at `/mail` |
 | `kudos-preview` | ApplicationSet + Kustomize | CNPG | None | None | No | Cloudflare Access | One disposable kudos per open MR at `kudos-mr-<n>.erasmus.works`, removed on merge/close; see `docs/kudos-preview.md` |
 | `nextcloud` | Helm based | CNPG | VolSync | CNPG | Yes | Yes |  |
 | `nta-collector` | Plain manifests | N/A | None | N/A | No | No | Dublin bus GTFS-R collector; public image from a friend's repo (`ghcr.io/riansmuts/nta-collector`); raw data on NAS, no backup by design |
 | `ntfy` | Plain manifests | SQLite | VolSync | N/A | No | No | Push notifications; built-in auth, deny-all by default |
+| `roocourt` | Plain manifests | N/A | N/A | N/A | N/A | N/A | `roocourt.com`: just the Kangaroo Court logo, linking to `play.roocourt.com`; roocourt.com DNS and tunnel routes are set by hand in Cloudflare, not by external-dns |
 
 ## Infra
 

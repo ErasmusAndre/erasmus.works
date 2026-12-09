@@ -11,6 +11,7 @@ resources:
   - namespace-app-media.yaml
   - namespace-app-nextcloud.yaml
   - namespace-app-ntfy.yaml
+  - namespace-app-roocourt.yaml
   - namespace-authentik.yaml
   - coredns-configmap.yaml
   - metallb

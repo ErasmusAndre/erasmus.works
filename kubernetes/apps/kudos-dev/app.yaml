@@ -72,7 +72,7 @@ spec:
                   name: kudos-dev-postgres-app
                   key: uri
             - name: AUTH_URL
-              value: https://kudos-dev.erasmus.works
+              value: https://roocourt.erasmus.works
             - name: AUTH_SMTP_URL
               value: smtp://mailpit:1025
             - name: AUTH_EMAIL_FROM
@@ -156,7 +156,7 @@ spec:
       group: gateway.networking.k8s.io
       kind: Gateway
   hostnames:
-    - kudos-dev.erasmus.works
+    - roocourt.erasmus.works
   rules:
     - matches:
         - path:
@@ -201,7 +201,7 @@ spec:
       group: gateway.networking.k8s.io
       kind: Gateway
   hostnames:
-    - kudos-dev.erasmus.works
+    - roocourt.erasmus.works
   rules:
     - matches:
         - path:

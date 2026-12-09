@@ -19,5 +19,5 @@ spec:
     clientID: envoy-gateway-erasmus-works
     clientSecret:
       name: authentik-edge-oidc
-    redirectURL: https://kudos-dev.erasmus.works/oauth2/callback
+    redirectURL: https://roocourt.erasmus.works/oauth2/callback
     logoutPath: /oauth2/logout

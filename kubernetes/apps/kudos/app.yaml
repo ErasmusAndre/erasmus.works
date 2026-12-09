@@ -57,14 +57,14 @@ spec:
                 name: kudos-app-secrets
           env:
             - name: AUTH_URL
-              value: https://kudos.erasmus.works
+              value: https://play.roocourt.com
             - name: AUTH_EMAIL_FROM
-              value: Kudos <no-reply@erasmus.works>
+              value: Kangaroo Court <no-reply@roocourt.com>
             # Who runs the app, on its privacy policy (/privacy).
             - name: OPERATOR_NAME
               value: Erasmus.works
             - name: OPERATOR_EMAIL
-              value: inbox@erasmus.works
+              value: inbox@roocourt.com
             # Admins: moderate reports at /admin and add bots in their trips (SPEC §3.9, §3.12).
             - name: ADMIN_EMAILS
               value: shopping@erasmus.works,inbox@erasmus.works
@@ -83,7 +83,14 @@ spec:
             - name: FEEDBACK_NTFY_URL
               value: http://ntfy.app-ntfy.svc.cluster.local:8080/kudos-dev-feedback
             - name: VAPID_SUBJECT
-              value: mailto:no-reply@erasmus.works
+              value: mailto:no-reply@roocourt.com
+            # The Google Play app (Trusted Web Activity): serves /.well-known/assetlinks.json so it
+            # opens full screen. Fingerprints: the upload key, then the Play app signing key from
+            # Play Console → App integrity once the first bundle is uploaded (kudos docs/android.md).
+            - name: ANDROID_PACKAGE_NAME
+              value: works.erasmus.roocourt
+            - name: ANDROID_CERT_SHA256
+              value: 4C:81:FD:8F:72:C7:3F:7E:4D:A7:4B:33:1E:5B:CA:10:7B:E4:41:0F:7C:FB:0A:94:0B:BC:35:88:70:16:E8:4C
           ports:
             - name: http
               containerPort: 3000
@@ -129,7 +136,6 @@ metadata:
   name: kudos
   annotations:
     argocd.argoproj.io/sync-wave: "2"
-    external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
 spec:
   parentRefs:
     - name: homelab
@@ -137,8 +143,10 @@ spec:
       group: gateway.networking.k8s.io
       kind: Gateway
   # No .homelab hostname: sign-in links and upload CORS are tied to AUTH_URL.
+  # external-dns only manages erasmus.works: the roocourt.com record and tunnel route are set by
+  # hand in Cloudflare (Zero Trust → Tunnels → homelab).
   hostnames:
-    - kudos.erasmus.works
+    - play.roocourt.com
   rules:
     - matches:
         - path:
@@ -154,3 +162,33 @@ spec:
           kind: Service
           port: 3000
           weight: 1
+---
+# The old address. Keeps installed apps, shared /you/<token> links and unused sign-in emails
+# working by sending them on to the same path on play.roocourt.com.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: kudos-old-host
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+    external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
+spec:
+  parentRefs:
+    - name: homelab
+      namespace: envoy-gateway-system
+      group: gateway.networking.k8s.io
+      kind: Gateway
+  hostnames:
+    - kudos.erasmus.works
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      filters:
+        # Cloudflare terminates TLS, so Envoy sees plain HTTP: set the scheme or the Location is http://.
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            hostname: play.roocourt.com
+            statusCode: 301

@@ -29,10 +29,10 @@
         href: https://ntfy.erasmus.works
         siteMonitor: https://ntfy.erasmus.works
         description: Push notifications
-    - Kudos:
-        icon: https://kudos.erasmus.works/icons/icon-192-v2.png
-        href: https://kudos.erasmus.works
-        siteMonitor: https://kudos.erasmus.works/api/health
+    - Kangaroo Court:
+        icon: https://play.roocourt.com/icons/icon-192-v5.png
+        href: https://play.roocourt.com
+        siteMonitor: https://play.roocourt.com/api/health
         description: Group-trip game
     - Home Assistant:
         icon: home-assistant.png
@@ -91,10 +91,10 @@
         href: http://truenas.homelab
         siteMonitor: http://192.168.20.40
         description: NAS management
-    - Kudos Dev:
-        icon: https://kudos.erasmus.works/icons/icon-192-v2.png
-        href: https://kudos-dev.erasmus.works/dev
-        description: Kudos test copy and dev tools (Authentik)
+    - Kangaroo Court Acceptance:
+        icon: https://play.roocourt.com/icons/icon-192-v5.png
+        href: https://roocourt.erasmus.works/dev
+        description: Kangaroo Court test copy and dev tools (Authentik)
     - Bitwarden:
         icon: bitwarden.png
         href: https://vault.bitwarden.eu/#/login

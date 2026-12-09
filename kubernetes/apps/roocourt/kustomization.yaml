@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: app-roocourt
+configMapGenerator:
+  - name: roocourt-content
+    files:
+      - index.html
+      - icon.png
+      - favicon.png
+resources:
+  - app.yaml
+  - httproute.yaml

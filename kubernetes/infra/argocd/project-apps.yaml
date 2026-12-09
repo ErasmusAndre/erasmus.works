@@ -50,6 +50,8 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: app-ntfy
       server: https://kubernetes.default.svc
+    - namespace: app-roocourt
+      server: https://kubernetes.default.svc
   clusterResourceWhitelist:
     - group: '*'
       kind: '*'

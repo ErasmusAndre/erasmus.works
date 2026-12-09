@@ -5,7 +5,7 @@
     "keyName": "kudos-app",
     "secret": "kudos-s3-secret-access-key",
     "corsOrigins": [
-      "https://kudos.erasmus.works"
+      "https://play.roocourt.com"
     ]
   },
   {
@@ -20,7 +20,7 @@
     "keyName": "kudos-dev-app",
     "secret": "kudos-dev-s3-secret-access-key",
     "corsOrigins": [
-      "https://kudos-dev.erasmus.works"
+      "https://roocourt.erasmus.works"
     ]
   },
   {
