@@ -1,8 +1,8 @@
 # Written to config/config.toml by setup.sh. docs/gitlab.md, "Laptop runner".
 # Jobs at once. A heavy job (tests, image build, AI agent) uses about 3-5 GiB in practice and at
-# most memory + service_memory (8 GiB, the same caps as the cluster runner). Six agents fit in this
-# laptop's 62 GiB next to the desktop; light jobs are tiny.
-concurrent = 6
+# most memory + service_memory (8 GiB, the same caps as the cluster runner). Memory would allow
+# more, but every AI agent spends Claude tokens: kudos caps agents at AI_PARALLEL anyway.
+concurrent = 3
 check_interval = 3
 
 [[runners]]
@@ -10,10 +10,20 @@ check_interval = 3
   url = "https://gitlab.erasmus.works"
   token = "__TOKEN__"
   executor = "docker"
-  request_concurrency = 6
+  request_concurrency = 3
   # kudos sets AI_GITLAB_URL to the in-cluster GitLab, which the laptop can't reach. The public
   # URL works from here: Cloudflare Access bypasses /api/v4 and the kudos.git path.
-  pre_build_script = 'export AI_GITLAB_URL="$CI_SERVER_URL"'
+  #
+  # The jobs reach the compose stack they start in docker:dind (Postgres, Garage, Mailpit) on
+  # localhost, as .env.example says. That works on Kubernetes, where job and service share the
+  # pod's network, but here they are separate containers, so a small node proxy forwards those
+  # ports to the service "docker". Jobs without node (alpine) don't start compose and skip it.
+  pre_build_script = '''
+export AI_GITLAB_URL="$CI_SERVER_URL"
+if command -v node >/dev/null 2>&1 && getent hosts docker >/dev/null 2>&1; then
+  nohup node -e 'const net=require("net");for(const p of [5433,3900,1025,8025])net.createServer(c=>{const u=net.connect(p,"docker");c.pipe(u).pipe(c);u.on("error",()=>c.destroy());c.on("error",()=>u.destroy())}).on("error",e=>console.error("forward",p,e.code)).listen(p,"127.0.0.1")' >/dev/null 2>&1 &
+fi
+'''
   [runners.feature_flags]
     # Per-job network, so the job reaches its docker:dind service by its alias "docker".
     FF_NETWORK_PER_BUILD = true

@@ -108,7 +108,7 @@ Everything for it lives in GitLab settings, not in this repo:
 The laptop joins as a second runner while it is on the home LAN, so a long `ai::ready` list (kudos
 runs agents for different issues in parallel) doesn't wait for the cluster's one or two heavy
 slots. It is a project runner on `erasmusworks/kudos` with the Docker executor, files in
-`linux/gitlab-runner/`: six jobs at a time, privileged, the same memory caps per job as the
+`linux/gitlab-runner/`: three jobs at a time, privileged, `localhost` forwarded to the jobs' docker:dind (`pre_build_script`), the same memory caps per job as the
 cluster runner. It reaches GitLab at the public URL through the Access bypass paths above, and its
 npm cache is local (the Garage cache is in-cluster only).
 
