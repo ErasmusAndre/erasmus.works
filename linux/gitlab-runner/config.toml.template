@@ -1,7 +1,8 @@
 # Written to config/config.toml by setup.sh. docs/gitlab.md, "Laptop runner".
-# Jobs at once. A heavy job (tests, image build, AI agent) may use up to memory + service_memory,
-# the same caps as the cluster runner, so three heavy jobs take at most 24 GiB. Light jobs are tiny.
-concurrent = 3
+# Jobs at once. A heavy job (tests, image build, AI agent) uses about 3-5 GiB in practice and at
+# most memory + service_memory (8 GiB, the same caps as the cluster runner). Six agents fit in this
+# laptop's 62 GiB next to the desktop; light jobs are tiny.
+concurrent = 6
 check_interval = 3
 
 [[runners]]
@@ -9,7 +10,7 @@ check_interval = 3
   url = "https://gitlab.erasmus.works"
   token = "__TOKEN__"
   executor = "docker"
-  request_concurrency = 3
+  request_concurrency = 6
   # kudos sets AI_GITLAB_URL to the in-cluster GitLab, which the laptop can't reach. The public
   # URL works from here: Cloudflare Access bypasses /api/v4 and the kudos.git path.
   pre_build_script = 'export AI_GITLAB_URL="$CI_SERVER_URL"'
