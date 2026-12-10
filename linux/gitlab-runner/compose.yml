@@ -1,0 +1,13 @@
+# Laptop GitLab runner (Docker executor) for gitlab.erasmus.works, next to the in-cluster runner.
+# lan-watch.sh starts it on the home LAN and stops it elsewhere. docs/gitlab.md, "Laptop runner".
+services:
+  runner:
+    image: gitlab/gitlab-runner:alpine-v19.6.2 # keep in step with the GitLab server version
+    container_name: gitlab-runner-laptop
+    restart: "no" # lan-watch.sh decides when it runs
+    # SIGQUIT: take no new jobs and let running ones finish, for the grace period.
+    stop_signal: SIGQUIT
+    stop_grace_period: 30s
+    volumes:
+      - ./config:/etc/gitlab-runner
+      - /var/run/docker.sock:/var/run/docker.sock

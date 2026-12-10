@@ -32,3 +32,7 @@ tmp/
 
 # Claude Code agent worktrees
 .claude/worktrees/
+
+# Laptop GitLab runner: its token and local state
+linux/gitlab-runner/config/
+linux/gitlab-runner/paused

@@ -2,10 +2,12 @@
 gitlabUrl: http://gitlab.app-gitlab.svc.cluster.local/
 
 # Jobs the runner takes at once. Memory requests (below) decide how many really run: on this small
-# cluster two heavy jobs (Next.js build, tests, the AI agent) fill it, and the rest wait Pending
-# for a node with room. The extra slots let light jobs (ai-dispatch, retags, deploy bumps) start
-# right away instead of queueing behind a build.
-concurrent: 6
+# cluster one or two heavy jobs (Next.js build, tests, the AI agent) fill it, and the rest wait
+# Pending for a node with room. A job taken here waits for this cluster even when another runner
+# (the laptop, docs/gitlab.md) is free, and fails after poll_timeout: kudos runs AI agents in
+# parallel, so a big ai::ready list would fill every slot with agents. Three slots leave at most
+# two heavy jobs pending, and the rest of the queue goes to whichever runner asks next.
+concurrent: 3
 
 rbac:
   create: true
@@ -29,7 +31,8 @@ runners:
         privileged = true
         # Wait for a node with room instead of failing after the default 3 minutes: with honest
         # memory requests a heavy job can sit Pending while others run. An hour covers waiting
-        # behind a build and an agent run (the ai-issue job times out at 60 minutes).
+        # behind the two jobs ahead of it in this runner's slots (an agent run takes about 30
+        # minutes).
         poll_timeout = 3600
         cpu_request = "500m"
         # Close to real use (a Next.js build or the test run peaks around 2-3Gi), so the scheduler

@@ -30,7 +30,7 @@ This repository is a homelab Kubernetes GitOps workspace. Prefer small, literal 
 │   └── apps/               # User-facing workloads
 ├── talos/                  # Talos machine config, patches, and node files
 ├── docs/                   # Practical runbooks and notes
-└── linux/                  # Local workstation/helper files (local-ai/: laptop side of ai.erasmus.works)
+└── linux/                  # Local workstation/helper files (local-ai/: laptop side of ai.erasmus.works; gitlab-runner/: laptop GitLab runner)
 ```
 
 ## Local AI (ai.erasmus.works)

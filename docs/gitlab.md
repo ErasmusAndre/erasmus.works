@@ -12,7 +12,8 @@ memory spread over many pods, so it is not used here.
   a Bypass path like ArgoCD's `/api/webhook`.
 - The Access app `gitlab.erasmus.works API` bypasses `/api/v4` and `/api/graphql` (reusable `Bypass`
   policy), so `glab` and scripts work from anywhere with a personal access token; GitLab checks the
-  token itself. Log in with
+  token itself. It also bypasses `erasmusworks/kudos.git`, so the kudos repo clones and pushes over
+  HTTPS from outside (the laptop runner relies on this and on `/api/v4`). Log in with
   `glab auth login --hostname gitlab.erasmus.works --ssh-hostname gitlab-ssh.homelab --git-protocol ssh`
   so glab maps the `gitlab-ssh.homelab` remotes to the API host.
 - SSH: `git@gitlab-ssh.homelab` → MetalLB `192.168.20.243:22`, LAN only.
@@ -69,7 +70,7 @@ GitLab applies them on every start. Leave `/etc/gitlab/gitlab.rb` on the PVC at 
 ## CI and the AI Agent
 
 The runner (`kubernetes/apps/gitlab-runner/`) is one instance runner with the Kubernetes executor:
-up to six jobs at a time, privileged for docker:dind, with CPU and memory limits per job pod. Containers
+up to three jobs at a time (`concurrent`; why three is in `values.yaml`), privileged for docker:dind, with CPU and memory limits per job pod. Containers
 that dind starts are not counted in those limits (they land outside the pod's cgroup), so heavy work
 such as image builds should not run in dind; kudos builds with rootless BuildKit. Heavy jobs request
 2Gi, prefer talos-node-2 and wait up to an hour for room; light jobs ask for less
@@ -95,11 +96,39 @@ Everything for it lives in GitLab settings, not in this repo:
 - Admin → Settings → Network → Outbound requests: `gitlab.app-gitlab.svc.cluster.local` is in
   "Local IP addresses and domain names that hooks and integrations can access", so the kudos
   webhook can call GitLab's own trigger API in-cluster.
-- kudos CI/CD variable `AI_GITLAB_URL=http://gitlab.app-gitlab.svc.cluster.local`: jobs reach the API
-  and push through it (`CI_SERVER_URL` is the public URL, which Cloudflare Access blocks).
+- kudos CI/CD variable `AI_GITLAB_URL=http://gitlab.app-gitlab.svc.cluster.local`: cluster jobs reach
+  the API and push through it. The laptop runner can't reach that address and overrides it with the
+  public URL (`pre_build_script` in its config).
 - kudos project access token `ai-agent` (Developer) in `AI_GITLAB_TOKEN`, and
   `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`. Both expire within a year.
 - kudos pipeline trigger token `ai-issue-webhook`: in the webhook URL (masked) and in `AI_TRIGGER_TOKEN`.
+
+## Laptop Runner
+
+The laptop joins as a second runner while it is on the home LAN, so a long `ai::ready` list (kudos
+runs agents for different issues in parallel) doesn't wait for the cluster's one or two heavy
+slots. It is a project runner on `erasmusworks/kudos` with the Docker executor, files in
+`linux/gitlab-runner/`: three jobs at a time, privileged, the same memory caps per job as the
+cluster runner. It reaches GitLab at the public URL through the Access bypass paths above, and its
+npm cache is local (the Garage cache is in-cluster only).
+
+Set up once:
+
+1. kudos → Settings → CI/CD → Runners → Create project runner: tick "Run untagged jobs", leave
+   Protected off (MR pipelines need it), description `laptop`. Copy the `glrt-` token.
+2. In a terminal, from the repo root: `linux/gitlab-runner/setup.sh` and paste the token. It writes
+   `linux/gitlab-runner/config/config.toml` (git-ignored) and installs the systemd user timer
+   `gitlab-runner-lan`.
+
+The timer runs `lan-watch.sh` every 30s: it starts the `gitlab-runner-laptop` container when
+`gitlab-ssh.homelab` (`192.168.20.243:22`) answers and stops it when not. `touch
+linux/gitlab-runner/paused` keeps it stopped, e.g. before leaving or when the laptop needs its
+memory for the local AI model. A job that is running when the laptop leaves or sleeps is lost:
+GitLab drops it after an hour without word from the runner. kudos' `ai-park` retries by itself; a
+lost `ai-issue` stays `ai::doing`, so drag it back to `ai::ready`. To leave cleanly, touch `paused`
+and wait until the runner's jobs finish (`docker logs -f gitlab-runner-laptop`).
+
+Bump the image in `compose.yml` with GitLab itself (Renovate doesn't track it).
 
 ## Recovery
 

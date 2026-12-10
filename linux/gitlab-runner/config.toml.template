@@ -1,0 +1,31 @@
+# Written to config/config.toml by setup.sh. docs/gitlab.md, "Laptop runner".
+# Jobs at once. A heavy job (tests, image build, AI agent) may use up to memory + service_memory,
+# the same caps as the cluster runner, so three heavy jobs take at most 24 GiB. Light jobs are tiny.
+concurrent = 3
+check_interval = 3
+
+[[runners]]
+  name = "laptop"
+  url = "https://gitlab.erasmus.works"
+  token = "__TOKEN__"
+  executor = "docker"
+  request_concurrency = 3
+  # kudos sets AI_GITLAB_URL to the in-cluster GitLab, which the laptop can't reach. The public
+  # URL works from here: Cloudflare Access bypasses /api/v4 and the kudos.git path.
+  pre_build_script = 'export AI_GITLAB_URL="$CI_SERVER_URL"'
+  [runners.feature_flags]
+    # Per-job network, so the job reaches its docker:dind service by its alias "docker".
+    FF_NETWORK_PER_BUILD = true
+  [runners.docker]
+    image = "alpine:3.22"
+    # docker:dind (tests, the agent's Postgres and Garage) and rootless BuildKit need it.
+    privileged = true
+    # Docker Hub's anonymous pull limit is easy to hit with many jobs; images change rarely.
+    pull_policy = ["if-not-present"]
+    volumes = ["/cache"]
+    # Nothing else caps a Docker job: the job container (Next.js build, tests, Claude, Chromium)...
+    cpus = "4"
+    memory = "4g"
+    # ...and the dind service, which runs Postgres, Garage and Mailpit.
+    service_cpus = "4"
+    service_memory = "4g"
