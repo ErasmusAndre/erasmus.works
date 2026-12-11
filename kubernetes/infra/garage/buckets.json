@@ -1,9 +1,10 @@
 [
   {
-    "bucket": "kudos",
+    "bucket": "roocourt",
+    "formerName": "kudos",
     "keyId": "GK4f9c40fffda94b6337b0a04d",
-    "keyName": "kudos-app",
-    "secret": "kudos-s3-secret-access-key",
+    "keyName": "roocourt-app",
+    "secret": "roocourt-s3-secret-access-key",
     "corsOrigins": [
       "https://play.roocourt.com"
     ]
@@ -15,19 +16,21 @@
     "secret": "kudos-cnpg-backup-secret-access-key"
   },
   {
-    "bucket": "kudos-dev",
+    "bucket": "roocourt-dev",
+    "formerName": "kudos-dev",
     "keyId": "GKf5b9923225454d614d32ec63",
-    "keyName": "kudos-dev-app",
-    "secret": "kudos-dev-s3-secret-access-key",
+    "keyName": "roocourt-dev-app",
+    "secret": "roocourt-dev-s3-secret-access-key",
     "corsOrigins": [
       "https://roocourt.erasmus.works"
     ]
   },
   {
-    "bucket": "kudos-preview",
+    "bucket": "roocourt-preview",
+    "formerName": "kudos-preview",
     "keyId": "GK6acef718020ea76663e6a748",
-    "keyName": "kudos-preview-app",
-    "secret": "kudos-preview-s3-secret-access-key",
+    "keyName": "roocourt-preview-app",
+    "secret": "roocourt-preview-s3-secret-access-key",
     "corsOrigins": [
       "*"
     ],

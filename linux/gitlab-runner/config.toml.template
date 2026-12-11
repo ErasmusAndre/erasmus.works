@@ -1,7 +1,7 @@
 # Written to config/config.toml by setup.sh. docs/gitlab.md, "Laptop runner".
 # Jobs at once. A heavy job (tests, image build, AI agent) uses about 3-5 GiB in practice and at
 # most memory + service_memory (8 GiB, the same caps as the cluster runner). Memory would allow
-# more, but every AI agent spends Claude tokens: kudos caps agents at AI_PARALLEL anyway.
+# more, but every AI agent spends Claude tokens: Kangaroo Court caps agents at AI_PARALLEL anyway.
 concurrent = 3
 check_interval = 3
 
@@ -11,8 +11,8 @@ check_interval = 3
   token = "__TOKEN__"
   executor = "docker"
   request_concurrency = 3
-  # kudos sets AI_GITLAB_URL to the in-cluster GitLab, which the laptop can't reach. The public
-  # URL works from here: Cloudflare Access bypasses /api/v4 and the kudos.git path.
+  # Kangaroo Court sets AI_GITLAB_URL to the in-cluster GitLab, which the laptop can't reach. The public
+  # URL works from here: Cloudflare Access bypasses /api/v4 and the roocourt.git path.
   #
   # The jobs reach the compose stack they start in docker:dind (Postgres, Garage, Mailpit) on
   # localhost, as .env.example says. That works on Kubernetes, where job and service share the

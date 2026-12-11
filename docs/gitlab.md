@@ -1,9 +1,9 @@
 # GitLab
 
-GitLab CE runs as the single-container Omnibus image in `app-gitlab`, tuned per GitLab's
-memory-constrained guide (single-process Puma, 10 Sidekiq threads, bundled Prometheus and
-exporters off). Expect about 2.5–3 GiB resident. The cloud-native Helm chart needs a lot more
-memory spread over many pods, so it is not used here.
+GitLab CE runs as the single-container Omnibus image in `app-gitlab`, partly tuned per GitLab's
+memory-constrained guide (10 Sidekiq threads, bundled Prometheus and exporters off) but with two
+Puma workers for parallel CI jobs. Expect about 3.5–4 GiB resident. The cloud-native Helm chart
+needs a lot more memory spread over many pods, so it is not used here.
 
 - Web: `https://gitlab.erasmus.works` (Cloudflare tunnel → Envoy). There is no `gitlab.homelab`
   web route: GitLab rejects logins from any host other than `external_url`.
@@ -12,7 +12,7 @@ memory spread over many pods, so it is not used here.
   a Bypass path like ArgoCD's `/api/webhook`.
 - The Access app `gitlab.erasmus.works API` bypasses `/api/v4` and `/api/graphql` (reusable `Bypass`
   policy), so `glab` and scripts work from anywhere with a personal access token; GitLab checks the
-  token itself. It also bypasses `erasmusworks/kudos.git`, so the kudos repo clones and pushes over
+  token itself. It also bypasses `erasmusworks/roocourt.git`, so the Kangaroo Court repo clones and pushes over
   HTTPS from outside (the laptop runner relies on this and on `/api/v4`). Log in with
   `glab auth login --hostname gitlab.erasmus.works --ssh-hostname gitlab-ssh.homelab --git-protocol ssh`
   so glab maps the `gitlab-ssh.homelab` remotes to the API host.
@@ -70,14 +70,14 @@ GitLab applies them on every start. Leave `/etc/gitlab/gitlab.rb` on the PVC at 
 ## CI and the AI Agent
 
 The runner (`kubernetes/apps/gitlab-runner/`) is one instance runner with the Kubernetes executor:
-up to three jobs at a time (`concurrent`; why three is in `values.yaml`), privileged for docker:dind, with CPU and memory limits per job pod. Containers
+up to six jobs at a time (`concurrent`; why six is in `values.yaml`), privileged for docker:dind, with CPU and memory limits per job pod. Containers
 that dind starts are not counted in those limits (they land outside the pod's cgroup), so heavy work
-such as image builds should not run in dind; kudos builds with rootless BuildKit. Heavy jobs request
+such as image builds should not run in dind; Kangaroo Court builds with rootless BuildKit. Heavy jobs request
 2Gi and wait up to an hour for room; light jobs ask for less
-(`KUBERNETES_MEMORY_REQUEST`). Since node 1 went to 40 GB, three heavy jobs fit at once. It talks to
+(`KUBERNETES_MEMORY_REQUEST`). Since node 1 went to 40 GB, six heavy jobs fit at once. It talks to
 GitLab in-cluster, because Cloudflare Access blocks the public hostname for tokens.
 
-Job caches (`cache:` in a project's `.gitlab-ci.yml`, such as kudos' npm cache) go to the Garage
+Job caches (`cache:` in a project's `.gitlab-ci.yml`, such as Kangaroo Court's npm cache) go to the Garage
 bucket `gitlab-runner-cache`, whose objects expire after 14 days. The runner reads its key from the
 Bitwarden secret `gitlab-runner-cache-secret-access-key` (`externalsecret.yaml`); the bucket
 provisioner uses the same secret. Create it once before the first sync:
@@ -89,31 +89,31 @@ provisioner uses the same secret. Create it once before the first sync:
 Then let Argo sync `infra` (bucket and key) before `gitlab-runner`. A job log shows
 `Uploading cache.zip to …gitlab-runner-cache…` when it works.
 
-Kudos hands issues labelled `ai::ready` to Claude Code in CI (`docs/ai-agent.md` in the kudos repo).
+Kangaroo Court hands issues labelled `ai::ready` to Claude Code in CI (`docs/ai-agent.md` in its repo).
 Everything for it lives in GitLab settings, not in this repo:
 
 - Admin → Settings → Network → Outbound requests: `gitlab.app-gitlab.svc.cluster.local` is in
-  "Local IP addresses and domain names that hooks and integrations can access", so the kudos
+  "Local IP addresses and domain names that hooks and integrations can access", so the Kangaroo Court
   webhook can call GitLab's own trigger API in-cluster.
-- kudos CI/CD variable `AI_GITLAB_URL=http://gitlab.app-gitlab.svc.cluster.local`: cluster jobs reach
+- Kangaroo Court CI/CD variable `AI_GITLAB_URL=http://gitlab.app-gitlab.svc.cluster.local`: cluster jobs reach
   the API and push through it. The laptop runner can't reach that address and overrides it with the
   public URL (`pre_build_script` in its config).
-- kudos project access token `ai-agent` (Developer) in `AI_GITLAB_TOKEN`, and
+- Kangaroo Court project access token `ai-agent` (Developer) in `AI_GITLAB_TOKEN`, and
   `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`. Both expire within a year.
-- kudos pipeline trigger token `ai-issue-webhook`: in the webhook URL (masked) and in `AI_TRIGGER_TOKEN`.
+- Kangaroo Court pipeline trigger token `ai-issue-webhook`: in the webhook URL (masked) and in `AI_TRIGGER_TOKEN`.
 
 ## Laptop Runner
 
-The laptop joins as a second runner while it is on the home LAN, so a long `ai::ready` list (kudos
+The laptop joins as a second runner while it is on the home LAN, so a long `ai::ready` list (Kangaroo Court
 runs agents for different issues in parallel) doesn't wait for the cluster's one or two heavy
-slots. It is a project runner on `erasmusworks/kudos` with the Docker executor, files in
+slots. It is a project runner on `erasmusworks/roocourt` with the Docker executor, files in
 `linux/gitlab-runner/`: three jobs at a time, privileged, `localhost` forwarded to the jobs' docker:dind (`pre_build_script`), the same memory caps per job as the
 cluster runner. It reaches GitLab at the public URL through the Access bypass paths above, and its
 npm cache is local (the Garage cache is in-cluster only).
 
 Set up once:
 
-1. kudos → Settings → CI/CD → Runners → Create project runner: tick "Run untagged jobs", leave
+1. Kangaroo Court → Settings → CI/CD → Runners → Create project runner: tick "Run untagged jobs", leave
    Protected off (MR pipelines need it), description `laptop`. Copy the `glrt-` token.
 2. In a terminal, from the repo root: `linux/gitlab-runner/setup.sh` and paste the token. It writes
    `linux/gitlab-runner/config/config.toml` (git-ignored) and installs the systemd user timer
@@ -123,7 +123,7 @@ The timer runs `lan-watch.sh` every 30s: it starts the `gitlab-runner-laptop` co
 `gitlab-ssh.homelab` (`192.168.20.243:22`) answers and stops it when not. `touch
 linux/gitlab-runner/paused` keeps it stopped, e.g. before leaving or when the laptop needs its
 memory for the local AI model. A job that is running when the laptop leaves or sleeps is lost:
-GitLab drops it after an hour without word from the runner. kudos' `ai-park` retries by itself; a
+GitLab drops it after an hour without word from the runner. Kangaroo Court's `ai-park` retries by itself; a
 lost `ai-issue` stays `ai::doing`, so drag it back to `ai::ready`. To leave cleanly, touch `paused`
 and wait until the runner's jobs finish (`docker logs -f gitlab-runner-laptop`).
 

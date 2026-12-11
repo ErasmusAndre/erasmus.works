@@ -1,9 +1,9 @@
-# GitLab project access token for the kudos-preview ApplicationSet's pull request generator:
-# project erasmusworks/kudos, role Reporter, scope read_api.
+# GitLab project access token for the roocourt-preview ApplicationSet's pull request generator:
+# project erasmusworks/roocourt, role Reporter, scope read_api.
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
-  name: argocd-gitlab-kudos
+  name: argocd-gitlab-roocourt
   namespace: argocd
   annotations:
     argocd.argoproj.io/sync-wave: "0"
@@ -13,7 +13,7 @@ spec:
     name: bitwarden-secrets-manager
     kind: ClusterSecretStore
   target:
-    name: argocd-gitlab-kudos
+    name: argocd-gitlab-roocourt
     creationPolicy: Owner
     deletionPolicy: Retain
     template:
@@ -31,6 +31,6 @@ spec:
       remoteRef:
         conversionStrategy: Default
         decodingStrategy: None
-        key: argocd-gitlab-kudos-token
+        key: argocd-gitlab-roocourt-token
         metadataPolicy: None
         nullBytePolicy: Ignore

@@ -19,11 +19,11 @@ spec:
     deletionPolicy: Retain
   # secretKey must equal the Bitwarden key: buckets.json refers to it by that name.
   data:
-    - secretKey: kudos-s3-secret-access-key
+    - secretKey: roocourt-s3-secret-access-key
       remoteRef:
         conversionStrategy: Default
         decodingStrategy: None
-        key: kudos-s3-secret-access-key
+        key: roocourt-s3-secret-access-key
         metadataPolicy: None
         nullBytePolicy: Ignore
     - secretKey: kudos-cnpg-backup-secret-access-key
@@ -33,18 +33,18 @@ spec:
         key: kudos-cnpg-backup-secret-access-key
         metadataPolicy: None
         nullBytePolicy: Ignore
-    - secretKey: kudos-dev-s3-secret-access-key
+    - secretKey: roocourt-dev-s3-secret-access-key
       remoteRef:
         conversionStrategy: Default
         decodingStrategy: None
-        key: kudos-dev-s3-secret-access-key
+        key: roocourt-dev-s3-secret-access-key
         metadataPolicy: None
         nullBytePolicy: Ignore
-    - secretKey: kudos-preview-s3-secret-access-key
+    - secretKey: roocourt-preview-s3-secret-access-key
       remoteRef:
         conversionStrategy: Default
         decodingStrategy: None
-        key: kudos-preview-s3-secret-access-key
+        key: roocourt-preview-s3-secret-access-key
         metadataPolicy: None
         nullBytePolicy: Ignore
     - secretKey: ai-cnpg-backup-secret-access-key

@@ -142,8 +142,9 @@ spec:
                 gitlab_rails['gitlab_email_reply_to'] = 'no-reply@erasmus.works'
                 gitlab_rails['gitlab_email_display_name'] = 'GitLab'
 
-                # Memory: single-process Puma, fewer Sidekiq threads, no bundled monitoring.
-                puma['worker_processes'] = 0
+                # Two Puma workers serve parallel CI jobs and the UI; fewer Sidekiq threads and no
+                # bundled monitoring keep memory down.
+                puma['worker_processes'] = 2
                 sidekiq['concurrency'] = 10
                 gitaly['configuration'] = {
                   concurrency: [
@@ -152,7 +153,6 @@ spec:
                   ],
                 }
                 gitaly['env'] = {
-                  'GITALY_COMMAND_SPAWN_MAX_PARALLEL' => '2',
                   'MALLOC_CONF' => 'dirty_decay_ms:1000,muzzy_decay_ms:1000',
                 }
                 gitlab_rails['env'] = { 'MALLOC_CONF' => 'dirty_decay_ms:1000,muzzy_decay_ms:1000' }
@@ -194,9 +194,9 @@ spec:
           resources:
             requests:
               cpu: 500m
-              memory: 2560Mi
+              memory: 3584Mi
             limits:
-              memory: 4Gi
+              memory: 7Gi
           volumeMounts:
             - name: config
               mountPath: /etc/gitlab

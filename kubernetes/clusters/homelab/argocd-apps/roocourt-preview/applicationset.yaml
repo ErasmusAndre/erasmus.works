@@ -1,12 +1,12 @@
-# One kudos preview per open merge request into acceptance on gitlab.erasmus.works:
-# https://kudos-mr-<MR number>.erasmus.works, from kubernetes/apps/kudos-preview with the MR's
-# image (kudos CI publishes sha-<short> for MR pipelines). When the MR is merged or closed the
+# One Kangaroo Court preview per open merge request into acceptance on gitlab.erasmus.works:
+# https://roocourt-mr-<MR number>.erasmus.works, from kubernetes/apps/roocourt-preview with the MR's
+# image (the app's CI publishes sha-<short> for MR pipelines). When the MR is merged or closed the
 # generator drops it, Argo deletes the Application, and the finalizer deletes everything in it,
-# namespace and database included. See docs/kudos-preview.md.
+# namespace and database included. See docs/roocourt-preview.md.
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
-  name: kudos-preview
+  name: roocourt-preview
   namespace: argocd
   annotations:
     argocd.argoproj.io/sync-wave: "10"
@@ -18,9 +18,9 @@ spec:
         gitlab:
           # In-cluster: Cloudflare Access guards the public hostname.
           api: http://gitlab.app-gitlab.svc.cluster.local
-          project: erasmusworks/kudos
+          project: erasmusworks/roocourt
           tokenRef:
-            secretName: argocd-gitlab-kudos
+            secretName: argocd-gitlab-roocourt
             key: token
           pullRequestState: opened
         filters:
@@ -29,7 +29,7 @@ spec:
         requeueAfterSeconds: 120
   template:
     metadata:
-      name: kudos-mr-{{ .number }}
+      name: roocourt-mr-{{ .number }}
       finalizers:
         - resources-finalizer.argocd.argoproj.io
     spec:
@@ -37,45 +37,45 @@ spec:
       source:
         repoURL: https://github.com/ErasmusAndre/erasmus.works.git
         targetRevision: main
-        path: kubernetes/apps/kudos-preview
+        path: kubernetes/apps/roocourt-preview
         kustomize:
           images:
-            - ghcr.io/erasmusandre/kudos:sha-{{ .head_short_sha_7 }}
+            - ghcr.io/erasmusandre/roocourt:sha-{{ .head_short_sha_7 }}
           patches:
             - target:
                 kind: Namespace
-                name: app-kudos-mr-0
+                name: app-roocourt-mr-0
               patch: |
                 - op: replace
                   path: /metadata/name
-                  value: app-kudos-mr-{{ .number }}
+                  value: app-roocourt-mr-{{ .number }}
             - target:
                 kind: HTTPRoute
-                name: kudos
+                name: roocourt
               patch: |
                 - op: replace
                   path: /spec/hostnames
                   value:
-                    - kudos-mr-{{ .number }}.erasmus.works
+                    - roocourt-mr-{{ .number }}.erasmus.works
             - target:
                 kind: Deployment
-                name: kudos
+                name: roocourt
               patch: |
                 apiVersion: apps/v1
                 kind: Deployment
                 metadata:
-                  name: kudos
+                  name: roocourt
                 spec:
                   template:
                     spec:
                       containers:
-                        - name: kudos
+                        - name: roocourt
                           env:
                             - name: AUTH_URL
-                              value: https://kudos-mr-{{ .number }}.erasmus.works
+                              value: https://roocourt-mr-{{ .number }}.erasmus.works
       destination:
         server: https://kubernetes.default.svc
-        namespace: app-kudos-mr-{{ .number }}
+        namespace: app-roocourt-mr-{{ .number }}
       syncPolicy:
         automated:
           prune: true

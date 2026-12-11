@@ -1,11 +1,11 @@
 # In-cluster address: the public hostname is behind Cloudflare Access.
 gitlabUrl: http://gitlab.app-gitlab.svc.cluster.local/
 
-# Jobs the runner takes at once. A job taken here waits for this cluster even when another runner
-# (the laptop, docs/gitlab.md) is free, and fails after poll_timeout: kudos runs AI agents in
-# parallel, so a big ai::ready list would fill every slot with agents. Three slots keep a share of
-# the queue for whichever runner asks next.
-concurrent: 3
+# Jobs the runner takes at once, light ones included: Kangaroo Court's ai-park holds a slot in a small pod for
+# as long as a parked agent waits (up to days), so slots run out before memory does. Memory requests
+# (below) still decide how many heavy jobs really run; the rest wait Pending for room. Kangaroo Court runs at
+# most AI_PARALLEL agents at once (resource groups), so a long ai::ready list can't take every slot.
+concurrent: 6
 
 rbac:
   create: true
@@ -15,7 +15,7 @@ serviceAccount:
 runners:
   # Instance runner created in GitLab (Admin → CI/CD → Runners); the glrt- token is in Bitwarden.
   secret: gitlab-runner-token
-  # Shared job cache (`cache:` in .gitlab-ci.yml, e.g. kudos' npm cache) in Garage. Without it
+  # Shared job cache (`cache:` in .gitlab-ci.yml, e.g. Kangaroo Court's npm cache) in Garage. Without it
   # every job pod starts with an empty cache. Keys: externalsecret.yaml.
   cache:
     secretName: gitlab-runner-cache
@@ -26,12 +26,11 @@ runners:
         namespace = "{{ .Release.Namespace }}"
         image = "alpine:3.22"
         # docker:dind services (tests and test databases). Containers started by dind are not
-        # counted in the pod's limits, so the kudos image build doesn't use dind (rootless BuildKit).
+        # counted in the pod's limits, so the Kangaroo Court image build doesn't use dind (rootless BuildKit).
         privileged = true
         # Wait for a node with room instead of failing after the default 3 minutes: with honest
         # memory requests a heavy job can sit Pending while others run. An hour covers waiting
-        # behind the two jobs ahead of it in this runner's slots (an agent run takes about 30
-        # minutes).
+        # behind a round of heavy jobs (an agent run takes about 30 minutes).
         poll_timeout = 3600
         cpu_request = "500m"
         # Close to real use (a Next.js build or the test run peaks around 2-3Gi), so the scheduler
@@ -45,7 +44,7 @@ runners:
         service_memory_request = "256Mi"
         helper_cpu_request = "50m"
         helper_memory_request = "64Mi"
-        # Caps per job, so two jobs can't starve the apps. The service is dind, which also runs
+        # Caps per job, so parallel jobs can't starve the apps. The service is dind, which also runs
         # test databases and image builds. Starting values: tune from real runs.
         cpu_limit = "2"
         memory_limit = "4Gi"

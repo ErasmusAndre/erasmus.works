@@ -12,8 +12,8 @@ Short reference for what is deployed in this repo.
 | `homepage` | Plain manifests | N/A | N/A | N/A | N/A | N/A |  |
 | `immich` | Helm based | CNPG | None | CNPG | Yes | Yes | Media stored on NAS |
 | `kudos` | Plain manifests | CNPG | None | CNPG | No | No | Kangaroo Court at `play.roocourt.com` (old `kudos.erasmus.works` redirects); private GHCR image; uploads go to Garage via `s3.erasmus.works/kudos` |
-| `kudos-dev` | Plain manifests | CNPG | None | None | No | Yes | Acceptance at `roocourt.erasmus.works`: disposable test copy of kudos (`TEST_CLOCK`, `/dev`); email caught by Mailpit at `/mail` |
-| `kudos-preview` | ApplicationSet + Kustomize | CNPG | None | None | No | Cloudflare Access | One disposable kudos per open MR at `kudos-mr-<n>.erasmus.works`, removed on merge/close; see `docs/kudos-preview.md` |
+| `kudos-dev` | Plain manifests | CNPG | None | None | No | Yes | Acceptance at `roocourt.erasmus.works`: disposable test copy of Kangaroo Court (`TEST_CLOCK`, `/dev`); email caught by Mailpit at `/mail` |
+| `roocourt-preview` | ApplicationSet + Kustomize | CNPG | None | None | No | Cloudflare Access | One disposable Kangaroo Court per open MR at `roocourt-mr-<n>.erasmus.works`, removed on merge/close; see `docs/roocourt-preview.md` |
 | `nextcloud` | Helm based | CNPG | VolSync | CNPG | Yes | Yes |  |
 | `nta-collector` | Plain manifests | N/A | None | N/A | No | No | Dublin bus GTFS-R collector; public image from a friend's repo (`ghcr.io/riansmuts/nta-collector`); raw data on NAS, no backup by design |
 | `ntfy` | Plain manifests | SQLite | VolSync | N/A | No | No | Push notifications; built-in auth, deny-all by default |

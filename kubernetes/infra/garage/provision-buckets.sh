@@ -5,7 +5,9 @@
 #
 # Each entry: bucket, keyId (GK + 24 hex, also referenced by the app's manifests), keyName,
 # secret (a Bitwarden key, mounted as a file under $KEYS_DIR), optional corsOrigins, optional
-# expireDays (Garage deletes objects that much older; its lifecycle worker runs once a day).
+# expireDays (Garage deletes objects that much older; its lifecycle worker runs once a day),
+# optional formerName (a renamed bucket: its new name is added as a second alias of the existing
+# bucket, so objects and URLs under the old name keep working).
 set -eu
 
 ADMIN="${GARAGE_ADMIN_URL:-http://garage.garage.svc.cluster.local:3903}"
@@ -36,13 +38,24 @@ jq -c '.[]' "$CONFIG" | while read -r entry; do
   [ -s "$secret_file" ] || { echo "error: $bucket: missing secret $secret_file" >&2; exit 1; }
   secret=$(cat "$secret_file")
 
-  if ! api GET "GetKeyInfo?id=$key_id" >/dev/null 2>&1; then
+  if ! key_info=$(api GET "GetKeyInfo?id=$key_id" 2>/dev/null); then
     api POST ImportKey "$(jq -n --arg id "$key_id" --arg s "$secret" --arg n "$key_name" \
       '{accessKeyId: $id, secretAccessKey: $s, name: $n}')" >/dev/null
     echo "$bucket: key $key_name imported"
+  elif [ "$(printf '%s' "$key_info" | jq -r .name)" != "$key_name" ]; then
+    api POST "UpdateKey?id=$key_id" "$(jq -n --arg n "$key_name" '{name: $n}')" >/dev/null
+    echo "$bucket: key renamed to $key_name"
   fi
 
   bucket_id=$(api GET "GetBucketInfo?globalAlias=$bucket" 2>/dev/null | jq -r '.id // empty' || true)
+  former=$(get '.formerName // empty')
+  if [ -z "$bucket_id" ] && [ -n "$former" ]; then
+    bucket_id=$(api GET "GetBucketInfo?globalAlias=$former" 2>/dev/null | jq -r '.id // empty' || true)
+    if [ -n "$bucket_id" ]; then
+      api POST AddBucketAlias "$(jq -n --arg b "$bucket_id" --arg a "$bucket" '{bucketId: $b, globalAlias: $a}')" >/dev/null
+      echo "$bucket: alias added to bucket $former"
+    fi
+  fi
   if [ -z "$bucket_id" ]; then
     bucket_id=$(api POST CreateBucket "$(jq -n --arg b "$bucket" '{globalAlias: $b}')" | jq -r .id)
     echo "$bucket: bucket created"

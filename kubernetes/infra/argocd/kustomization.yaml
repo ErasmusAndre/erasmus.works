@@ -6,7 +6,7 @@ resources:
   - project-apps.yaml
   - github-webhook-secret.yaml
   - notifications-secret.yaml
-  - gitlab-kudos-token.yaml
+  - gitlab-roocourt-token.yaml
 
   # Networking
   - httproute.yaml

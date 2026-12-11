@@ -17,8 +17,19 @@ spec:
   hostnames:
     - s3.erasmus.works
   rules:
-    # Kudos photo and video proof (path-style: /<bucket>/<key>).
+    # Kangaroo Court photo and video proof (path-style: /<bucket>/<key>). The /kudos* paths are the
+    # same buckets under their former names (formerName in buckets.json), for links made before
+    # the rename.
     - matches:
+        - path:
+            type: PathPrefix
+            value: /roocourt
+        - path:
+            type: PathPrefix
+            value: /roocourt-dev
+        - path:
+            type: PathPrefix
+            value: /roocourt-preview
         - path:
             type: PathPrefix
             value: /kudos

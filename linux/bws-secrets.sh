@@ -4,7 +4,7 @@
 #   ./linux/bws-secrets.sh missing kubernetes/apps/kudos
 #       List the Bitwarden keys that ExternalSecrets under a path reference but that don't exist yet.
 #
-#   ./linux/bws-secrets.sh create kudos-auth-secret:base64 kudos-postgres-password:hex ghcr-pull-token:prompt
+#   ./linux/bws-secrets.sh create roocourt-auth-secret:base64 kudos-postgres-password:hex ghcr-pull-token:prompt
 #       Create each secret that doesn't exist yet. Existing secrets are never changed.
 #
 # Types:

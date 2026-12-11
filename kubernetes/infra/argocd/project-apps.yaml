@@ -37,7 +37,11 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: app-kudos-dev
       server: https://kubernetes.default.svc
-    # One namespace per kudos merge request preview (kudos-preview ApplicationSet).
+    # One namespace per Kangaroo Court merge request preview (roocourt-preview ApplicationSet).
+    - namespace: app-roocourt-mr-*
+      server: https://kubernetes.default.svc
+    # Previews from before the rename: Argo needs this to delete them. Drop once
+    # `kubectl get ns | grep app-kudos-mr` is empty.
     - namespace: app-kudos-mr-*
       server: https://kubernetes.default.svc
     - namespace: app-landing

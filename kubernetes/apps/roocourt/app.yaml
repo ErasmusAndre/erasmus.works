@@ -1,4 +1,4 @@
-# roocourt.com: the Kangaroo Court landing page (one static page), linking to the game at play.roocourt.com (kudos).
+# roocourt.com: the Kangaroo Court landing page (one static page), linking to the game at play.roocourt.com (kubernetes/apps/kudos).
 apiVersion: apps/v1
 kind: Deployment
 metadata:

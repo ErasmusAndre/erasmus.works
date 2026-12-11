@@ -1,10 +1,10 @@
-# Test copy of kudos (same image) with TEST_CLOCK on: /dev scenarios, one-tap logins and a
+# Test copy of Kangaroo Court (same image) with TEST_CLOCK on: /dev scenarios, one-tap logins and a
 # movable clock. Only reachable through Authentik (securitypolicy.yaml), except the public
 # route at the bottom.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: kudos
+  name: roocourt
   annotations:
     argocd.argoproj.io/sync-wave: "2"
 spec:
@@ -14,11 +14,11 @@ spec:
     type: Recreate
   selector:
     matchLabels:
-      app: kudos
+      app: roocourt
   template:
     metadata:
       labels:
-        app: kudos
+        app: roocourt
     spec:
       imagePullSecrets:
         - name: ghcr-pull
@@ -55,11 +55,11 @@ spec:
               drop:
                 - ALL
       containers:
-        - name: kudos
+        - name: roocourt
           image: ghcr.io/erasmusandre/kudos:sha-cc9bccf
           envFrom:
             - secretRef:
-                name: kudos-dev-app-secrets
+                name: roocourt-dev-app-secrets
           env:
             - name: TEST_CLOCK
               value: "true"
@@ -76,7 +76,7 @@ spec:
             - name: AUTH_SMTP_URL
               value: smtp://mailpit:1025
             - name: AUTH_EMAIL_FROM
-              value: Kudos Dev <kudos-dev@erasmus.works>
+              value: Kangaroo Court Dev <roocourt-dev@erasmus.works>
             # Who runs the app, on its privacy policy (/privacy).
             - name: OPERATOR_NAME
               value: Erasmus.works
@@ -93,12 +93,12 @@ spec:
             - name: S3_REGION
               value: us-east-1
             - name: S3_BUCKET
-              value: kudos-dev
+              value: roocourt-dev
             - name: S3_FORCE_PATH_STYLE
               value: "true"
             # Bug reports and ideas from players, to the maintainer's phone (in-cluster ntfy).
             - name: FEEDBACK_NTFY_URL
-              value: http://ntfy.app-ntfy.svc.cluster.local:8080/kudos-dev-feedback
+              value: http://ntfy.app-ntfy.svc.cluster.local:8080/roocourt-dev-feedback
             - name: VAPID_SUBJECT
               value: mailto:no-reply@erasmus.works
           ports:
@@ -129,12 +129,12 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: kudos
+  name: roocourt
   annotations:
     argocd.argoproj.io/sync-wave: "2"
 spec:
   selector:
-    app: kudos
+    app: roocourt
   ports:
     - name: http
       port: 3000
@@ -143,7 +143,7 @@ spec:
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: kudos
+  name: roocourt
   labels:
     security.erasmus.works/oidc: authentik-edge
   annotations:
@@ -176,21 +176,21 @@ spec:
         # Envoy's default 15s route timeout would cut the live-update stream.
         request: 0s
       backendRefs:
-        - name: kudos
+        - name: roocourt
           group: ""
           kind: Service
           port: 3000
           weight: 1
 ---
 # The one part of the host outside Authentik: the page behind a kudos or fine sent by link to
-# someone new (/you/<token>, kudos SPEC §17.9) and its preview picture, so WhatsApp can show the
+# someone new (/you/<token>, the app's SPEC §17.9) and its preview picture, so WhatsApp can show the
 # preview, plus the page's build assets. Everything else still goes through Authentik, since the
 # longest matching path wins. Shows only the giver's name and face and the circle's name to
 # whoever has the link; "See what for" leads to /sign-in, which is behind Authentik again.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: kudos-public
+  name: roocourt-public
   annotations:
     argocd.argoproj.io/sync-wave: "2"
     external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
@@ -211,7 +211,7 @@ spec:
             type: PathPrefix
             value: /_next/static
       backendRefs:
-        - name: kudos
+        - name: roocourt
           group: ""
           kind: Service
           port: 3000

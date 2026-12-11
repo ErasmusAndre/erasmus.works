@@ -1,5 +1,5 @@
-# One preview of kudos per open merge request, deployed by the kudos-preview ApplicationSet
-# (kubernetes/clusters/homelab/argocd-apps/kudos-preview). The ApplicationSet patches in the MR
+# One preview of Kangaroo Court per open merge request, deployed by the roocourt-preview ApplicationSet
+# (kubernetes/clusters/homelab/argocd-apps/roocourt-preview). The ApplicationSet patches in the MR
 # number (namespace, hostname, AUTH_URL) and the MR's image tag; the values here are placeholders.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization

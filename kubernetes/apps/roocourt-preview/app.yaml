@@ -1,10 +1,10 @@
 # Preview of one merge request, with TEST_CLOCK on: /dev scenarios, one-tap logins and a movable
-# clock. Cloudflare Access (kudos-mr-*.erasmus.works, set in the Zero Trust dashboard) is the
+# clock. Cloudflare Access (roocourt-mr-*.erasmus.works, set in the Zero Trust dashboard) is the
 # only gate, so the host is only published through the tunnel.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: kudos
+  name: roocourt
   annotations:
     argocd.argoproj.io/sync-wave: "2"
 spec:
@@ -21,11 +21,11 @@ spec:
       maxUnavailable: 0
   selector:
     matchLabels:
-      app: kudos
+      app: roocourt
   template:
     metadata:
       labels:
-        app: kudos
+        app: roocourt
     spec:
       imagePullSecrets:
         - name: ghcr-pull
@@ -48,9 +48,9 @@ spec:
             capabilities:
               drop:
                 - ALL
-        # The ApplicationSet sets both kudos tags to the MR's commit.
+        # The ApplicationSet sets both image tags to the MR's commit.
         - name: migrate
-          image: ghcr.io/erasmusandre/kudos:sha-0000000
+          image: ghcr.io/erasmusandre/roocourt:sha-0000000
           command:
             - npm
             - run
@@ -67,11 +67,11 @@ spec:
               drop:
                 - ALL
       containers:
-        - name: kudos
-          image: ghcr.io/erasmusandre/kudos:sha-0000000
+        - name: roocourt
+          image: ghcr.io/erasmusandre/roocourt:sha-0000000
           envFrom:
             - secretRef:
-                name: kudos-app-secrets
+                name: roocourt-app-secrets
           env:
             - name: TEST_CLOCK
               value: "true"
@@ -85,11 +85,11 @@ spec:
                   key: uri
             # Set per MR by the ApplicationSet.
             - name: AUTH_URL
-              value: https://kudos-mr-0.erasmus.works
+              value: https://roocourt-mr-0.erasmus.works
             - name: AUTH_SMTP_URL
               value: smtp://mailpit:1025
             - name: AUTH_EMAIL_FROM
-              value: Kudos Preview <kudos-dev@erasmus.works>
+              value: Kangaroo Court Preview <roocourt-dev@erasmus.works>
             # Who runs the app, on its privacy policy (/privacy).
             - name: OPERATOR_NAME
               value: Erasmus.works
@@ -104,11 +104,11 @@ spec:
               value: us-east-1
             # Shared by all previews; Garage expires its objects (infra/garage/buckets.json).
             - name: S3_BUCKET
-              value: kudos-preview
+              value: roocourt-preview
             - name: S3_FORCE_PATH_STYLE
               value: "true"
             - name: FEEDBACK_NTFY_URL
-              value: http://ntfy.app-ntfy.svc.cluster.local:8080/kudos-dev-feedback
+              value: http://ntfy.app-ntfy.svc.cluster.local:8080/roocourt-dev-feedback
             - name: VAPID_SUBJECT
               value: mailto:no-reply@erasmus.works
           ports:
@@ -139,12 +139,12 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: kudos
+  name: roocourt
   annotations:
     argocd.argoproj.io/sync-wave: "2"
 spec:
   selector:
-    app: kudos
+    app: roocourt
   ports:
     - name: http
       port: 3000
@@ -153,7 +153,7 @@ spec:
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: kudos
+  name: roocourt
   annotations:
     argocd.argoproj.io/sync-wave: "2"
     external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
@@ -165,7 +165,7 @@ spec:
       kind: Gateway
   # Set per MR by the ApplicationSet.
   hostnames:
-    - kudos-mr-0.erasmus.works
+    - roocourt-mr-0.erasmus.works
   rules:
     - matches:
         - path:
@@ -185,7 +185,7 @@ spec:
         # Envoy's default 15s route timeout would cut the live-update stream.
         request: 0s
       backendRefs:
-        - name: kudos
+        - name: roocourt
           group: ""
           kind: Service
           port: 3000

@@ -1,18 +1,18 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: kudos
+  name: roocourt
   annotations:
     argocd.argoproj.io/sync-wave: "2"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: kudos
+      app: roocourt
   template:
     metadata:
       labels:
-        app: kudos
+        app: roocourt
     spec:
       imagePullSecrets:
         - name: ghcr-pull
@@ -42,7 +42,7 @@ spec:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
-                  name: kudos-app-secrets
+                  name: roocourt-app-secrets
                   key: DATABASE_URL
           securityContext:
             allowPrivilegeEscalation: false
@@ -50,11 +50,11 @@ spec:
               drop:
                 - ALL
       containers:
-        - name: kudos
+        - name: roocourt
           image: ghcr.io/erasmusandre/kudos:sha-1ce7c1a
           envFrom:
             - secretRef:
-                name: kudos-app-secrets
+                name: roocourt-app-secrets
           env:
             - name: AUTH_URL
               value: https://play.roocourt.com
@@ -76,17 +76,17 @@ spec:
             - name: S3_REGION
               value: us-east-1
             - name: S3_BUCKET
-              value: kudos
+              value: roocourt
             - name: S3_FORCE_PATH_STYLE
               value: "true"
             # Bug reports and ideas from players, to the maintainer's phone (in-cluster ntfy). Shares the dev topic.
             - name: FEEDBACK_NTFY_URL
-              value: http://ntfy.app-ntfy.svc.cluster.local:8080/kudos-dev-feedback
+              value: http://ntfy.app-ntfy.svc.cluster.local:8080/roocourt-dev-feedback
             - name: VAPID_SUBJECT
               value: mailto:no-reply@roocourt.com
             # The Google Play app (Trusted Web Activity): serves /.well-known/assetlinks.json so it
             # opens full screen. Fingerprints: every Play app signing key (classical, post-quantum,
-            # previous; Play Console → App integrity), then the upload key (kudos docs/android.md).
+            # previous; Play Console → App integrity), then the upload key (the app repo's docs/android.md).
             - name: ANDROID_PACKAGE_NAME
               value: works.erasmus.roocourt
             - name: ANDROID_CERT_SHA256
@@ -119,12 +119,12 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: kudos
+  name: roocourt
   annotations:
     argocd.argoproj.io/sync-wave: "2"
 spec:
   selector:
-    app: kudos
+    app: roocourt
   ports:
     - name: http
       port: 3000
@@ -133,7 +133,7 @@ spec:
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: kudos
+  name: roocourt
   annotations:
     argocd.argoproj.io/sync-wave: "2"
 spec:
@@ -157,7 +157,7 @@ spec:
         # cut the live-update stream (Server-Sent Events) every 15 seconds.
         request: 0s
       backendRefs:
-        - name: kudos
+        - name: roocourt
           group: ""
           kind: Service
           port: 3000
@@ -168,7 +168,7 @@ spec:
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: kudos-old-host
+  name: roocourt-old-host
   annotations:
     argocd.argoproj.io/sync-wave: "2"
     external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"

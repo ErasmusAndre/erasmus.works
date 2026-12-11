@@ -1,4 +1,4 @@
-# Catches every email the preview sends. Inbox: https://kudos-mr-<MR number>.erasmus.works/mail/
+# Catches every email the preview sends. Inbox: https://roocourt-mr-<MR number>.erasmus.works/mail/
 apiVersion: apps/v1
 kind: Deployment
 metadata:
