@@ -11,7 +11,7 @@ Short reference for what is deployed in this repo.
 | `gitlab` | Plain manifests | CNPG | VolSync | CNPG | No | No | Omnibus image tuned for low memory; SSH on MetalLB `192.168.20.243`; see `docs/gitlab.md` |
 | `homepage` | Plain manifests | N/A | N/A | N/A | N/A | N/A |  |
 | `immich` | Helm based | CNPG | None | CNPG | Yes | Yes | Media stored on NAS |
-| `kudos` | Plain manifests | CNPG | None | CNPG | No | No | Kangaroo Court at `play.roocourt.com` (old `kudos.erasmus.works` redirects); private GHCR image; uploads go to Garage via `s3.erasmus.works/kudos` |
+| `kudos` | Plain manifests | CNPG | None | CNPG | No | Cloudflare Access (admin pages only) | Kangaroo Court at `play.roocourt.com` (old `kudos.erasmus.works` redirects); private GHCR image; uploads go to Garage via `s3.erasmus.works/kudos`; the Access app `Kangaroo Court admin (play.roocourt.com/admin)` (`Homelab-Admin` policy, GitHub login only, set in the Zero Trust dashboard) guards `/admin`, `/admin/*` and `/api/admin/*`, and the rest of the game stays public |
 | `kudos-dev` | Plain manifests | CNPG | None | None | No | Yes | Acceptance at `roocourt.erasmus.works`: disposable test copy of Kangaroo Court (`TEST_CLOCK`, `/dev`); email caught by Mailpit at `/mail` |
 | `roocourt-preview` | ApplicationSet + Kustomize | CNPG | None | None | No | Cloudflare Access | One disposable Kangaroo Court per open MR at `roocourt-mr-<n>.erasmus.works`, removed on merge/close; see `docs/roocourt-preview.md` |
 | `nextcloud` | Helm based | CNPG | VolSync | CNPG | Yes | Yes |  |

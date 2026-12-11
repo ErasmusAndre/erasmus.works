@@ -66,6 +66,7 @@ spec:
             - name: OPERATOR_EMAIL
               value: inbox@roocourt.com
             # Admins: moderate reports at /admin and add bots in their trips (SPEC §3.9, §3.12).
+            # /admin is also behind Cloudflare Access (GitHub login), see the HTTPRoute below.
             - name: ADMIN_EMAILS
               value: shopping@erasmus.works,inbox@erasmus.works
             # Page counts in Umami (kubernetes/infra/umami), website "play.roocourt.com".
@@ -149,7 +150,8 @@ spec:
       kind: Gateway
   # No .homelab hostname: sign-in links and upload CORS are tied to AUTH_URL.
   # external-dns only manages erasmus.works: the roocourt.com record and tunnel route are set by
-  # hand in Cloudflare (Zero Trust → Tunnels → homelab).
+  # hand in Cloudflare (Zero Trust → Tunnels → homelab). Cloudflare Access guards only the admin
+  # pages (/admin, /admin/*, /api/admin/*: docs/kubernetes-inventory.md); the game stays public.
   hostnames:
     - play.roocourt.com
   rules:
