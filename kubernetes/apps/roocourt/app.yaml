@@ -1,4 +1,4 @@
-# roocourt.com: just the Kangaroo Court logo, linking to the game at play.roocourt.com (kudos).
+# roocourt.com: the Kangaroo Court landing page (one static page), linking to the game at play.roocourt.com (kudos).
 apiVersion: apps/v1
 kind: Deployment
 metadata:

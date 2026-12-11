@@ -4,14 +4,276 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kangaroo Court</title>
+<meta name="description" content="Give your friends kudos and fines, set each other challenges and follow a live leaderboard. Bragging rights only.">
+<meta property="og:title" content="Kangaroo Court">
+<meta property="og:description" content="Kudos, fines and challenges for your friends and family. Bragging rights only.">
+<meta property="og:image" content="https://roocourt.com/icon.png">
+<meta name="theme-color" content="#15235a">
 <link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preload" href="/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  html, body { height: 100%; margin: 0; }
-  body { display: grid; place-items: center; background: #1566d0; }
-  img { width: 192px; height: 192px; }
+  /* The game's palette and display font (kudos: src/app/globals.css, docs/ux.md). */
+  @font-face { font-family: "Lilita One"; font-weight: 400; font-display: swap; src: url(/lilita-one.woff2) format("woff2"); }
+  :root {
+    --sky-top: #23397f; --sky-bottom: #5b8cd8;
+    --banner-top: #15235a; --banner-bottom: #0a1233;
+    --gold: #ffc72c; --gold-edge: #b77a00; --gold-ink: #3d2600;
+    --go: #3fbf4f; --go-edge: #1f7a2b;
+    --stop: #ef4444; --stop-edge: #9b1c1c;
+    --event-top: #a855f7; --event-bottom: #6d28d9; --event-deep: #3b0f7a;
+    --ink: #0b1f44;
+    --display: "Lilita One", "Arial Black", Impact, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: #fff; font: 500 18px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--banner-bottom);
+    overflow-x: hidden;
+  }
+  a { color: inherit; }
+  .wrap { width: min(1100px, 100% - 2.5rem); margin-inline: auto; }
+  h1, h2, h3, .display { font-family: var(--display); font-weight: 400; letter-spacing: .01em; margin: 0; line-height: 1.05; }
+  .outline { text-shadow: 0 3px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink), 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink); }
+  .outline-sm { text-shadow: 0 2px 0 var(--ink), 1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 -1px 0 var(--ink); }
+
+  /* Chunky gold button with a bottom edge that presses down. */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    font-family: var(--display); font-size: 1.6rem; text-decoration: none; color: var(--gold-ink);
+    padding: .8rem 2.4rem; border: 3px solid var(--ink); border-radius: 1.1rem;
+    background: linear-gradient(180deg, #ffe07a, var(--gold) 55%);
+    box-shadow: inset 0 3px 0 rgba(255,255,255,.55), 0 6px 0 var(--gold-edge), 0 6px 0 3px var(--ink);
+    transition: transform .08s, box-shadow .08s;
+  }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:active { transform: translateY(5px); box-shadow: inset 0 3px 0 rgba(255,255,255,.55), 0 1px 0 var(--gold-edge), 0 1px 0 3px var(--ink); }
+  .btn:focus-visible { outline: 4px solid #fff; outline-offset: 6px; }
+
+  /* Top bar */
+  .top { position: sticky; top: 0; z-index: 10; background: linear-gradient(180deg, var(--banner-top), var(--banner-bottom)); box-shadow: inset 0 -2px 0 rgba(255,255,255,.12), 0 4px 0 rgba(11,31,68,.35); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; font-family: var(--display); font-size: 1.4rem; }
+  .brand img { width: 40px; height: 40px; border-radius: 11px; border: 2px solid var(--ink); }
+  .top .btn { font-size: 1.1rem; padding: .35rem 1.2rem; border-radius: .8rem; box-shadow: inset 0 2px 0 rgba(255,255,255,.55), 0 4px 0 var(--gold-edge), 0 4px 0 2px var(--ink); }
+
+  /* Hero */
+  .hero { position: relative; text-align: center; padding: 3.5rem 0 5.5rem; overflow: hidden; }
+  .icon-wrap { position: relative; width: 220px; height: 220px; margin: 0 auto 1rem; display: grid; place-items: center; }
+  .rays { position: absolute; inset: -60%; border-radius: 50%;
+    background: repeating-conic-gradient(rgba(255,255,255,.22) 0 10deg, transparent 10deg 30deg);
+    -webkit-mask: radial-gradient(circle, #000 15%, transparent 65%); mask: radial-gradient(circle, #000 15%, transparent 65%);
+    animation: spin 30s linear infinite; }
+  @keyframes spin { to { transform: rotate(1turn); } }
+  .icon-wrap img { position: relative; width: 168px; height: 168px; border-radius: 40px; border: 4px solid var(--ink); box-shadow: 0 10px 0 var(--ink);
+    animation: pop .6s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes pop { from { transform: scale(.4); opacity: 0; } }
+  .hero h1 { font-size: clamp(3rem, 11vw, 6.5rem); }
+  .hero .tag { font-family: var(--display); font-size: clamp(1.3rem, 3.6vw, 2rem); margin: .8rem auto 2.2rem; max-width: 22em; }
+  .hero .fine-print { margin: 1.8rem 0 0; font-weight: 700; }
+  .float { position: absolute; font-size: clamp(2.5rem, 6vw, 4.5rem); filter: drop-shadow(0 5px 0 rgba(11,31,68,.45)); animation: bob 4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-14px) rotate(6deg); } }
+  .f1 { left: 7%; top: 18%; } .f2 { right: 8%; top: 14%; animation-delay: -1s; } .f3 { left: 12%; bottom: 14%; animation-delay: -2s; } .f4 { right: 11%; bottom: 18%; animation-delay: -3s; }
+
+  /* Sections */
+  section { padding: 4.5rem 0; }
+  .section-title { text-align: center; font-size: clamp(2.2rem, 6vw, 3.6rem); margin-bottom: .6rem; }
+  .section-sub { text-align: center; font-family: var(--display); font-size: 1.35rem; margin: 0 auto 4rem; max-width: 30em; }
+  .sky { background: radial-gradient(120% 60% at 50% -10%, rgba(255,255,255,.28), transparent 60%), linear-gradient(180deg, var(--sky-top), var(--sky-bottom)); }
+  .band { background: linear-gradient(180deg, var(--banner-top), var(--banner-bottom)); box-shadow: inset 0 3px 0 rgba(255,255,255,.15); }
+
+  /* Cards */
+  .cards { display: grid; gap: 3.4rem 1.4rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .card { position: relative; border: 3px solid var(--ink); border-radius: 1.5rem; padding: 1.6rem 1.5rem 1.8rem; text-align: center; color: #fff;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,.35), 0 7px 0 var(--edge, var(--ink)), 0 7px 0 3px var(--ink); }
+  .card .emoji { font-size: 4.5rem; line-height: 1; display: block; margin: -3.6rem auto .6rem; filter: drop-shadow(0 5px 0 rgba(11,31,68,.45)); }
+  .card h3 { font-size: 2rem; margin-bottom: .5rem; }
+  .card p { margin: 0; font-weight: 600; }
+  .green { background: radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,.25), transparent 60%), linear-gradient(180deg, #5ad66a, var(--go)); --edge: var(--go-edge); }
+  .red { background: radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,.25), transparent 60%), linear-gradient(180deg, #ff6b6b, var(--stop)); --edge: var(--stop-edge); }
+  .gold { background: radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,.35), transparent 60%), linear-gradient(180deg, #ffe07a, var(--gold)); --edge: var(--gold-edge); color: var(--gold-ink); }
+  .purple { background: radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,.22), transparent 60%), linear-gradient(180deg, var(--event-top), var(--event-bottom)); --edge: var(--event-deep); }
+  .white { background: #fff; color: var(--ink); --edge: #9fb3d6; }
+
+  /* Modes */
+  .modes { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .mode { text-align: left; padding: 2rem; }
+  .mode .label { display: inline-block; font-family: var(--display); font-size: 1rem; padding: .2rem .8rem; border-radius: 999px; border: 2px solid var(--ink); background: var(--gold); color: var(--gold-ink); margin-bottom: .8rem; }
+  .mode h3 { font-size: 2.6rem; display: flex; align-items: center; gap: .6rem; margin-bottom: .6rem; }
+  .mode h3 span { font-size: 3rem; }
+  .mode ul { list-style: none; padding: 0; margin: 1.2rem 0 0; display: grid; gap: .55rem; font-family: var(--display); font-size: 1.2rem; }
+  .mode li { display: flex; gap: .6rem; align-items: center; background: rgba(11,31,68,.25); border-radius: .8rem; padding: .4rem .7rem; box-shadow: inset 0 2px 0 rgba(0,0,0,.15); }
+
+  /* Showcase: a phone with a leaderboard */
+  .show { display: grid; gap: 3rem; grid-template-columns: 1fr 1fr; align-items: center; }
+  .show h2 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin-bottom: 1rem; }
+  .show p { font-weight: 600; font-size: 1.15rem; max-width: 26em; }
+  .phone { width: 300px; margin-inline: auto; border: 4px solid var(--ink); border-radius: 2.6rem; padding: 12px; background: #13213f; box-shadow: 0 12px 0 var(--ink), 0 30px 60px rgba(0,0,0,.3); transform: rotate(3deg); }
+  .screen { border-radius: 2rem; overflow: hidden; padding: 1.1rem .8rem 1.2rem; background: radial-gradient(120% 60% at 50% -10%, rgba(255,255,255,.28), transparent 60%), linear-gradient(180deg, var(--sky-top), var(--sky-bottom)); }
+  .screen .title { text-align: center; font-size: 1.7rem; margin-bottom: .8rem; }
+  .row { display: flex; align-items: center; gap: .55rem; background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: .9rem; padding: .45rem .6rem; margin-bottom: .5rem; box-shadow: 0 3px 0 var(--ink); font-family: var(--display); font-size: 1.05rem; }
+  .row.first { background: linear-gradient(180deg, #ffe07a, var(--gold)); }
+  .row .rank { width: 1.6rem; text-align: center; }
+  .row .face { width: 2rem; height: 2rem; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: 1.1rem; background: #e6eeff; }
+  .row .name { flex: 1; }
+  .row .pts { font-size: 1.15rem; }
+  .lane { height: 6px; border-radius: 3px; background: rgba(11,31,68,.15); margin-top: 3px; overflow: hidden; }
+  .lane i { display: block; height: 100%; background: var(--go); }
+  .toast { margin-top: .9rem; border: 2px solid var(--ink); border-radius: .9rem; padding: .55rem .7rem .55rem 1rem; background: #fff; color: var(--ink); box-shadow: 0 3px 0 var(--ink); font-weight: 700; font-size: .9rem; display: flex; gap: .5rem; align-items: center; position: relative; overflow: hidden; }
+  .toast::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--go); }
+  .toast.fine::before { background: var(--stop); }
+  .toast .e { font-size: 1.5rem; }
+
+  /* Final call */
+  .final { text-align: center; padding: 5rem 0 5.5rem; }
+  .final .judge { font-size: 5rem; line-height: 1; display: block; margin-bottom: .6rem; filter: drop-shadow(0 6px 0 rgba(11,31,68,.45)); }
+  .final h2 { font-size: clamp(2.4rem, 7vw, 4.2rem); margin-bottom: .6rem; }
+  .final p { font-family: var(--display); font-size: 1.35rem; margin: 0 0 2.2rem; }
+
+  footer { background: var(--banner-bottom); padding: 1.6rem 0 2rem; font-weight: 600; font-size: .95rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: center; }
+  footer nav { display: flex; gap: 1.4rem; }
+  footer a { text-decoration: none; opacity: .85; } footer a:hover { opacity: 1; text-decoration: underline; }
+
+  @media (max-width: 760px) {
+    body { font-size: 17px; }
+    .hero { padding: 2.5rem 0 4.5rem; }
+    .icon-wrap { width: 170px; height: 170px; }
+    .icon-wrap img { width: 132px; height: 132px; border-radius: 32px; }
+    .float { font-size: 2.4rem; } .f1 { top: 5%; left: 5%; } .f2 { top: 5%; right: 5%; } .f3, .f4 { display: none; }
+    section { padding: 3.5rem 0; }
+    .mode { padding: 1.5rem; }
+    .show { grid-template-columns: 1fr; text-align: center; }
+    .show p { margin-inline: auto; }
+    .phone { transform: none; width: min(300px, 100%); }
+  }
+  @media (prefers-reduced-motion: reduce) { .rays, .float, .icon-wrap img { animation: none; } html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
-<a href="https://play.roocourt.com"><img src="/icon.png" alt="Kangaroo Court"></a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand outline-sm" href="/"><img src="/icon.png" alt=""><span>Kangaroo Court</span></a>
+    <a class="btn" href="https://play.roocourt.com">Play</a>
+  </div>
+</header>
+
+<main>
+  <div class="hero sky">
+    <span class="float f1" aria-hidden="true">👏</span>
+    <span class="float f2" aria-hidden="true">🍅</span>
+    <span class="float f3" aria-hidden="true">🏆</span>
+    <span class="float f4" aria-hidden="true">🎁</span>
+    <div class="wrap">
+      <div class="icon-wrap"><span class="rays" aria-hidden="true"></span><img src="/icon.png" alt=""></div>
+      <h1 class="outline">Kangaroo Court</h1>
+      <p class="tag outline-sm">The game for your friends and family. Hand out kudos and fines, set each other challenges, and climb the board.</p>
+      <a class="btn" href="https://play.roocourt.com">Play now</a>
+      <p class="fine-print outline-sm">On your phone · 3 to 30 players · Bragging rights only</p>
+    </div>
+  </div>
+
+  <section class="band" aria-labelledby="how">
+    <div class="wrap">
+      <h2 id="how" class="section-title outline">How it works</h2>
+      <p class="section-sub">Everyone plays on their own phone. The group decides what counts.</p>
+      <div class="cards">
+        <div class="card green">
+          <span class="emoji" aria-hidden="true">👏</span>
+          <h3 class="outline">Give kudos</h3>
+          <p>Cooked dinner? Rode the big wave? Finally called gran? Points up.</p>
+        </div>
+        <div class="card red">
+          <span class="emoji" aria-hidden="true">🍅</span>
+          <h3 class="outline">Hand out fines</h3>
+          <p>Late again? Phone at the table? Points down. Every court needs justice.</p>
+        </div>
+        <div class="card gold">
+          <span class="emoji" aria-hidden="true">🔥</span>
+          <h3>The group backs it</h3>
+          <p>Kudos and fines only count once other players back them.</p>
+        </div>
+        <div class="card white">
+          <span class="emoji" aria-hidden="true">🏆</span>
+          <h3>Live leaderboard</h3>
+          <p>Watch the board move all game, then crown a winner in the finale.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sky" aria-labelledby="modes">
+    <div class="wrap">
+      <h2 id="modes" class="section-title outline">Two ways to play</h2>
+      <p class="section-sub outline-sm" style="margin-bottom:2.6rem">Keep it going all year, or turn up the heat on a trip away.</p>
+      <div class="modes">
+        <div class="card mode green">
+          <span class="label">Always on</span>
+          <h3 class="outline"><span aria-hidden="true">👥</span>Circles</h3>
+          <p>For friends who live all over. A circle runs a season at a time, and you take each other on with challenges you set yourselves.</p>
+          <ul>
+            <li><span aria-hidden="true">📅</span>A winner every season</li>
+            <li><span aria-hidden="true">🎯</span>Challenges made by the group</li>
+            <li><span aria-hidden="true">👏</span>Kudos and fines any day</li>
+          </ul>
+        </div>
+        <div class="card mode purple">
+          <span class="label">Bonus round</span>
+          <h3 class="outline"><span aria-hidden="true">🧳</span>Trips</h3>
+          <p>A few days away together: a beach house, a ski week, a family holiday. Every day brings something new.</p>
+          <ul>
+            <li><span aria-hidden="true">🎯</span>Daily challenges</li>
+            <li><span aria-hidden="true">🕵️</span>Secret missions</li>
+            <li><span aria-hidden="true">🎁</span>Power-ups from chests</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="board">
+    <div class="wrap show">
+      <div>
+        <h2 id="board" class="outline">Who's on top today?</h2>
+        <p>Every kudos and fine lands on a live leaderboard. Pick a theme to fit the occasion, from a summer beach house to a snow trip, and Skip the kangaroo 🦘 shows everyone the ropes.</p>
+        <p>No real money. Just the bragging rights.</p>
+      </div>
+      <div class="phone" aria-hidden="true">
+        <div class="screen">
+          <div class="title display outline">🏆 Leaderboard</div>
+          <div class="row first"><span class="rank">1</span><span class="face">🦁</span><span class="name">Riley<div class="lane"><i style="width:100%"></i></div></span><span class="pts">42</span></div>
+          <div class="row"><span class="rank">2</span><span class="face">🐨</span><span class="name">Sam<div class="lane"><i style="width:81%"></i></div></span><span class="pts">34</span></div>
+          <div class="row"><span class="rank">3</span><span class="face">🦊</span><span class="name">Jordan<div class="lane"><i style="width:64%"></i></div></span><span class="pts">27</span></div>
+          <div class="row"><span class="rank">4</span><span class="face">🐼</span><span class="name">Casey<div class="lane"><i style="width:45%"></i></div></span><span class="pts">19</span></div>
+          <div class="row"><span class="rank">5</span><span class="face">🐸</span><span class="name">Alex<div class="lane"><i style="width:21%"></i></div></span><span class="pts">9</span></div>
+          <div class="toast"><span class="e">👏</span>Sam gave Riley kudos: pancakes for everyone</div>
+          <div class="toast fine"><span class="e">🍅</span>Alex was fined: phone at the dinner table</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final sky" aria-labelledby="start">
+    <div class="wrap">
+      <span class="judge" aria-hidden="true">🦘</span>
+      <h2 id="start" class="outline">Court is in session!</h2>
+      <p class="outline-sm">Start a circle or a trip, then send your crew the invite.</p>
+      <a class="btn" href="https://play.roocourt.com">Play now</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Kangaroo Court</span>
+    <nav>
+      <a href="https://play.roocourt.com/rules">Rules</a>
+      <a href="https://play.roocourt.com/privacy">Privacy</a>
+      <a href="https://play.roocourt.com">Play</a>
+    </nav>
+  </div>
+</footer>
+
 </body>
 </html>
