@@ -68,6 +68,11 @@ spec:
             # Admins: moderate reports at /admin and add bots in their trips (SPEC §3.9, §3.12).
             - name: ADMIN_EMAILS
               value: shopping@erasmus.works,inbox@erasmus.works
+            # Page counts in Umami (kubernetes/infra/umami), website "play.roocourt.com".
+            - name: UMAMI_SCRIPT_URL
+              value: https://umami.erasmus.works/script.js
+            - name: UMAMI_WEBSITE_ID
+              value: d739811b-efc6-4ab4-9032-8383c58502ad
             - name: S3_ENDPOINT
               value: http://garage.garage.svc.cluster.local:3900
             - name: S3_PUBLIC_ENDPOINT
