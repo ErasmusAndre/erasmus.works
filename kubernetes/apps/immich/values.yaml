@@ -51,19 +51,6 @@ machine-learning:
       existingClaim: immich-ml-cache
   controllers:
     main:
-      # Memory-heavy (up to 6Gi), so it stays off the control plane like other memory-heavy apps,
-      # instead of the control-plane preference in defaultPodOptions.
-      pod:
-        affinity:
-          nodeAffinity:
-            preferredDuringSchedulingIgnoredDuringExecution:
-              - weight: 100
-                preference:
-                  matchExpressions:
-                    - key: kubernetes.io/hostname
-                      operator: In
-                      values:
-                        - talos-node-2
       containers:
         main:
           image:

@@ -1,12 +1,10 @@
 # In-cluster address: the public hostname is behind Cloudflare Access.
 gitlabUrl: http://gitlab.app-gitlab.svc.cluster.local/
 
-# Jobs the runner takes at once. Memory requests (below) decide how many really run: on this small
-# cluster one or two heavy jobs (Next.js build, tests, the AI agent) fill it, and the rest wait
-# Pending for a node with room. A job taken here waits for this cluster even when another runner
+# Jobs the runner takes at once. A job taken here waits for this cluster even when another runner
 # (the laptop, docs/gitlab.md) is free, and fails after poll_timeout: kudos runs AI agents in
-# parallel, so a big ai::ready list would fill every slot with agents. Three slots leave at most
-# two heavy jobs pending, and the rest of the queue goes to whichever runner asks next.
+# parallel, so a big ai::ready list would fill every slot with agents. Three slots keep a share of
+# the queue for whichever runner asks next.
 concurrent: 3
 
 rbac:
@@ -27,7 +25,8 @@ runners:
       [runners.kubernetes]
         namespace = "{{ .Release.Namespace }}"
         image = "alpine:3.22"
-        # docker:dind services (tests and image builds).
+        # docker:dind services (tests and test databases). Containers started by dind are not
+        # counted in the pod's limits, so the kudos image build doesn't use dind (rootless BuildKit).
         privileged = true
         # Wait for a node with room instead of failing after the default 3 minutes: with honest
         # memory requests a heavy job can sit Pending while others run. An hour covers waiting
@@ -58,18 +57,6 @@ runners:
         [[runners.kubernetes.volumes.empty_dir]]
           name = "docker-data"
           mount_path = "/var/lib/docker"
-        # Keep jobs off the control plane when talos-node-2 has room: a build next to GitLab, etcd
-        # and the API server ran node 1 out of memory. Containers started by dind are not counted
-        # in the pod's limits, so the kudos image build no longer uses dind (rootless BuildKit).
-        [runners.kubernetes.affinity]
-          [runners.kubernetes.affinity.node_affinity]
-            [[runners.kubernetes.affinity.node_affinity.preferred_during_scheduling_ignored_during_execution]]
-              weight = 100
-              [runners.kubernetes.affinity.node_affinity.preferred_during_scheduling_ignored_during_execution.preference]
-                [[runners.kubernetes.affinity.node_affinity.preferred_during_scheduling_ignored_during_execution.preference.match_expressions]]
-                  key = "kubernetes.io/hostname"
-                  operator = "In"
-                  values = ["talos-node-2"]
       # Job caches live in the Garage bucket gitlab-runner-cache (objects expire after 14 days,
       # kubernetes/infra/garage/buckets.json); credentials come from the cache secret above.
       # Shared: one cache per project and key, whichever runner pod made it.

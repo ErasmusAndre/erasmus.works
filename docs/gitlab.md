@@ -73,9 +73,8 @@ The runner (`kubernetes/apps/gitlab-runner/`) is one instance runner with the Ku
 up to three jobs at a time (`concurrent`; why three is in `values.yaml`), privileged for docker:dind, with CPU and memory limits per job pod. Containers
 that dind starts are not counted in those limits (they land outside the pod's cgroup), so heavy work
 such as image builds should not run in dind; kudos builds with rootless BuildKit. Heavy jobs request
-2Gi, prefer talos-node-2 and wait up to an hour for room; light jobs ask for less
-(`KUBERNETES_MEMORY_REQUEST`). Both nodes are close to full on real memory use, so in practice one
-heavy job runs at a time: a second CI job needs more RAM, not lower requests. It talks to
+2Gi and wait up to an hour for room; light jobs ask for less
+(`KUBERNETES_MEMORY_REQUEST`). Since node 1 went to 40 GB, three heavy jobs fit at once. It talks to
 GitLab in-cluster, because Cloudflare Access blocks the public hostname for tokens.
 
 Job caches (`cache:` in a project's `.gitlab-ci.yml`, such as kudos' npm cache) go to the Garage

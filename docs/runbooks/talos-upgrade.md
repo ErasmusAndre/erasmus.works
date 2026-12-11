@@ -68,7 +68,7 @@ talosctl reboot -n "$WORKER" -e "$CP"
 kubectl uncordon talos-node-2   # as soon as it is Ready; don't wait for Longhorn
 ```
 
-While the drain runs, evicted pods go `Pending`: the control plane is near 100% memory requests and cannot take the worker's pods. They come back after the uncordon.
+While the drain runs, evicted pods should reschedule onto the control plane, which has room for the worker's memory requests since its upgrade to 40 GB. Pods pinned to the worker stay `Pending` until the uncordon.
 
 Wait until every attached Longhorn volume is healthy again (rebuild takes 5–10 minutes), take a fresh etcd snapshot, then the control plane without a drain:
 
