@@ -27,6 +27,13 @@ Other zones (e.g. `erasmuscloud.com`) are not covered unless you add routes for 
 
 Small text changes can be done in place with the editor's find/replace (`Ctrl+H`) and then **Deploy**.
 
+The landing site also serves the page for show at `erasmus.works/eish` (`kubernetes/apps/landing/hadeda.html`). After changing `PAGE`, refresh that copy:
+
+```bash
+node -e 'const fs=require("fs");let p=JSON.parse(fs.readFileSync(process.argv[1],"utf8").match(/const PAGE = (".*?");\n/s)[1]);fs.writeFileSync(process.argv[2],p.endsWith("\n")?p:p+"\n")' \
+  docs/runbooks/outage-page/worker.js kubernetes/apps/landing/hadeda.html
+```
+
 ## Check
 
 ```bash

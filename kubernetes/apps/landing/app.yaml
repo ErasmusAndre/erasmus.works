@@ -55,6 +55,8 @@ spec:
                   name: landing-content
               - configMap:
                   name: landing-shots
+              - configMap:
+                  name: landing-hadeda
         - name: tmp
           emptyDir: {}
 ---

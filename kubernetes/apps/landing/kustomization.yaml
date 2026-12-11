@@ -30,6 +30,9 @@ configMapGenerator:
       - power.webp
       - shot-repo-works.webp
       - shot-repo-rack.webp
+  - name: landing-hadeda
+    files:
+      - hadeda.html
   - name: contact-app
     options:
       disableNameSuffixHash: false
