@@ -1,0 +1,68 @@
+# SubStream acceptance: the acceptance branch of erasmusworks/substream as a static nginx image,
+# the web app for browsers and the bundle Expo Go opens (exps://substream.erasmus.works).
+# No database, secrets or state. The app's CI bumps the sha tag below on every acceptance build
+# (deploy-acceptance, ACCEPTANCE_DEPLOY_FILE). See docs/substream.md.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: substream
+spec:
+  replicas: 1
+  progressDeadlineSeconds: 1200
+  selector:
+    matchLabels:
+      app: substream
+  template:
+    metadata:
+      labels:
+        app: substream
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: nginx
+          image: ghcr.io/erasmusandre/substream-web:sha-0000000
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          ports:
+            - name: http
+              containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: substream
+spec:
+  selector:
+    app: substream
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

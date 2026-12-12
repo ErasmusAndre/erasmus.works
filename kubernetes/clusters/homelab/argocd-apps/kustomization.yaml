@@ -21,3 +21,4 @@ resources:
   - nta-collector/application.yaml
   - ntfy/application.yaml
   - roocourt/application.yaml
+  - substream/application.yaml

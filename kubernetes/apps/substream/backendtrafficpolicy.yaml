@@ -1,0 +1,22 @@
+# Same per-client limit as the landing page. Opening the app in Expo Go takes about 40 requests.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: substream
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: substream
+  rateLimit:
+    type: Local
+    local:
+      rules:
+        - clientSelectors:
+            - sourceCIDR:
+                value: 0.0.0.0/0
+                type: Distinct
+                invert: false
+          limit:
+            requests: 300
+            unit: Minute
