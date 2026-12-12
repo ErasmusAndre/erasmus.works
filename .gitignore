@@ -36,3 +36,4 @@ tmp/
 # Laptop GitLab runner: its token and local state
 linux/gitlab-runner/config/
 linux/gitlab-runner/paused
+linux/gitlab-runner/.draining

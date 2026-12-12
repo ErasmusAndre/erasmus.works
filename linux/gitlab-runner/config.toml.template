@@ -1,8 +1,9 @@
 # Written to config/config.toml by setup.sh. docs/gitlab.md, "Laptop runner".
 # Jobs at once. A heavy job (tests, image build) uses about 3-5 GiB in practice, an AI agent more
-# (it runs the e2e suite), and at most memory + service_memory (12 GiB, the cluster runner's
-# biggest pod). Memory would allow more, but every AI agent spends Claude tokens: Kangaroo Court
-# caps agents at AI_PARALLEL anyway.
+# (it runs the e2e suite), and at most memory + service_memory (16 GiB). Kangaroo Court sends its
+# agents here first (runner tag ai-agent, AI_RUNNER_TAG) and caps them at AI_PARALLEL (2): two
+# agents take at most 16 of the laptop's 20 CPUs and 32 of its 62 GB, which leaves room for the
+# rest of the laptop.
 concurrent = 3
 check_interval = 3
 
@@ -37,9 +38,11 @@ fi
     volumes = ["/cache"]
     # Nothing else caps a Docker job: the job container (Next.js build, tests, Claude, the e2e
     # suite's app servers and browsers; sized for Kangaroo Court's AI agent, since the Docker
-    # executor can't size one job differently)...
-    cpus = "6"
-    memory = "8g"
+    # executor can't size one job differently). These are caps, not reservations: other jobs use
+    # what they need. The agent sizes its e2e run from the CPU cap: 8 CPUs give 6 test workers and
+    # 3 app servers...
+    cpus = "8"
+    memory = "12g"
     # ...and the dind service, which runs Postgres, Garage and Mailpit.
     service_cpus = "4"
     service_memory = "4g"

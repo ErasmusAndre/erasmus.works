@@ -5,9 +5,12 @@ services:
     image: gitlab/gitlab-runner:alpine-v19.6.2 # keep in step with the GitLab server version
     container_name: gitlab-runner-laptop
     restart: "no" # lan-watch.sh decides when it runs
-    # SIGQUIT: take no new jobs and let running ones finish, for the grace period.
-    stop_signal: SIGQUIT
-    stop_grace_period: 30s
+    # `docker compose stop` (lan-watch.sh, off the LAN): SIGTERM aborts the running jobs and tells
+    # GitLab, so Kangaroo Court starts a lost agent run again on the cluster at once. A runner
+    # killed without that leaves its jobs running in GitLab until it drops them an hour later.
+    # Pausing finishes jobs first instead (SIGQUIT, lan-watch.sh).
+    stop_signal: SIGTERM
+    stop_grace_period: 60s
     volumes:
       - ./config:/etc/gitlab-runner
       - /var/run/docker.sock:/var/run/docker.sock

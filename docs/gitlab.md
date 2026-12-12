@@ -74,8 +74,9 @@ up to six jobs at a time (`concurrent`; why six is in `values.yaml`), privileged
 that dind starts are not counted in those limits (they land outside the pod's cgroup), so heavy work
 such as image builds should not run in dind; Kangaroo Court builds with rootless BuildKit. Heavy jobs request
 2Gi and wait up to an hour for room; light jobs ask for less
-(`KUBERNETES_MEMORY_REQUEST`), and Kangaroo Court's `ai-issue` more (4Gi, at most 6 CPUs and 8Gi), since it runs
-the e2e suite next to Claude Code. How far a job may change its own size is capped by the
+(`KUBERNETES_MEMORY_REQUEST`), and Kangaroo Court's `ai-issue` more (4 CPUs and 4Gi, at most 6 CPUs and 8Gi), since it runs
+the e2e suite next to Claude Code: two agents on node 1 at once starved each other, so its 4 CPUs fit one per node, and none
+on node 2. Agents go to the laptop runner first (below); the cluster is their fallback. How far a job may change its own size is capped by the
 `*_overwrite_max_allowed` settings in `values.yaml`. Since node 1 went to 40 GB, six heavy jobs fit at once. It talks to
 GitLab in-cluster, because Cloudflare Access blocks the public hostname for tokens.
 
@@ -106,28 +107,31 @@ Everything for it lives in GitLab settings, not in this repo:
 
 ## Laptop Runner
 
-The laptop joins as a second runner while it is on the home LAN, so a long `ai::ready` list (Kangaroo Court
-runs agents for different issues in parallel) doesn't wait for the cluster's one or two heavy
-slots. It is a project runner on `erasmusworks/roocourt` with the Docker executor, files in
-`linux/gitlab-runner/`: three jobs at a time, privileged, `localhost` forwarded to the jobs' docker:dind (`pre_build_script`), job containers sized like the cluster
-runner's biggest pod (6 CPUs, 8 GB) plus 4 GB for dind. It reaches GitLab at the public URL through the Access bypass paths above, and its
+The laptop joins as a second runner while it is on the home LAN, and Kangaroo Court's AI agents run there
+first: it has more and faster CPUs than node 1. Its runner tag `ai-agent` is the project's `AI_RUNNER_TAG`;
+while it is online (`AI_RUNNERS_TOKEN` lets the agent check), agent runs go only to it, otherwise to any
+runner (Kangaroo Court's `docs/ai-agent.md`, "Preferred runner and restarts"). It still takes untagged jobs too.
+It is a project runner on `erasmusworks/roocourt` with the Docker executor, files in
+`linux/gitlab-runner/`: three jobs at a time, privileged, `localhost` forwarded to the jobs' docker:dind (`pre_build_script`), job containers
+capped at 8 CPUs and 12 GB plus 4 CPUs and 4 GB for dind; `AI_PARALLEL=2` keeps two agents at most within 16 of its 20 CPUs. It reaches GitLab at the public URL through the Access bypass paths above, and its
 npm cache is local (the Garage cache is in-cluster only).
 
 Set up once:
 
-1. Kangaroo Court → Settings → CI/CD → Runners → Create project runner: tick "Run untagged jobs", leave
-   Protected off (MR pipelines need it), description `laptop`. Copy the `glrt-` token.
+1. Kangaroo Court → Settings → CI/CD → Runners → Create project runner: tag `ai-agent`, tick "Run untagged
+   jobs", leave Protected off (MR pipelines need it), description `laptop`. Copy the `glrt-` token.
 2. In a terminal, from the repo root: `linux/gitlab-runner/setup.sh` and paste the token. It writes
    `linux/gitlab-runner/config/config.toml` (git-ignored) and installs the systemd user timer
    `gitlab-runner-lan`.
 
 The timer runs `lan-watch.sh` every 30s: it starts the `gitlab-runner-laptop` container when
-`gitlab-ssh.homelab` (`192.168.20.243:22`) answers and stops it when not. `touch
-linux/gitlab-runner/paused` keeps it stopped, e.g. before leaving or when the laptop needs its
-memory for the local AI model. A job that is running when the laptop leaves or sleeps is lost:
-GitLab drops it after an hour without word from the runner. Kangaroo Court's `ai-park` retries by itself; a
-lost `ai-issue` stays `ai::doing`, so drag it back to `ai::ready`. To leave cleanly, touch `paused`
-and wait until the runner's jobs finish (`docker logs -f gitlab-runner-laptop`).
+`gitlab-ssh.homelab` (`192.168.20.243:22`) answers and stops it when not. Off the LAN it stops at once
+and aborts its running jobs (SIGTERM, `compose.yml`), so GitLab hears about it straight away. `touch
+linux/gitlab-runner/paused` stops it gently instead: it takes no new jobs and stops once the running ones
+have finished (SIGQUIT; watch them with `docker logs -f gitlab-runner-laptop`). Do that before leaving or
+when the laptop needs its memory for the local AI model. A job that is running when the laptop sleeps is
+lost without a word: GitLab drops it after an hour. Either way Kangaroo Court gets a lost run back by itself:
+`ai-park` retries, and `ai-restart` starts a lost agent run again on whichever runner is up.
 
 Bump the image in `compose.yml` with GitLab itself (Renovate doesn't track it).
 

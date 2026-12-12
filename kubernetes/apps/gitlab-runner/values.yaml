@@ -38,10 +38,11 @@ runners:
         memory_request = "2Gi"
         # Jobs may set KUBERNETES_CPU_REQUEST / KUBERNETES_MEMORY_REQUEST and the matching *_LIMIT
         # themselves, up to these. Small jobs (image retags, deploy bumps) ask for less, so they don't
-        # wait behind a build for 2Gi they never use. Kangaroo Court's ai-issue asks for more (2 CPUs
+        # wait behind a build for 2Gi they never use. Kangaroo Court's ai-issue asks for more (4 CPUs
         # and 4Gi, at most 6 CPUs and 8Gi): it runs the e2e suite (a production build, app servers
-        # and browsers) next to Claude Code.
-        cpu_request_overwrite_max_allowed = "2"
+        # and browsers) next to Claude Code. Two such runs on node 1 starved each other (tests timed
+        # out and crashed); requesting 4 CPUs fits one per node, and none on node 2 (3.95 allocatable).
+        cpu_request_overwrite_max_allowed = "4"
         memory_request_overwrite_max_allowed = "4Gi"
         cpu_limit_overwrite_max_allowed = "6"
         memory_limit_overwrite_max_allowed = "8Gi"
