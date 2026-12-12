@@ -38,7 +38,7 @@ spec:
             - until nc -z kudos-dev-postgres-rw.app-kudos-dev.svc.cluster.local 5432; do sleep 2; done
         # Keep its tag equal to the app container's.
         - name: migrate
-          image: ghcr.io/erasmusandre/roocourt:sha-97e7e59
+          image: ghcr.io/erasmusandre/roocourt:sha-d4e5f7b
           command:
             - npm
             - run
@@ -56,7 +56,7 @@ spec:
                 - ALL
       containers:
         - name: roocourt
-          image: ghcr.io/erasmusandre/roocourt:sha-97e7e59
+          image: ghcr.io/erasmusandre/roocourt:sha-d4e5f7b
           envFrom:
             - secretRef:
                 name: roocourt-dev-app-secrets
