@@ -12,7 +12,7 @@ spec:
   sources:
     - repoURL: https://fluent.github.io/helm-charts
       chart: fluent-bit
-      targetRevision: 0.58.3
+      targetRevision: 0.59.0
       helm:
         releaseName: fluent-bit
         valueFiles:
