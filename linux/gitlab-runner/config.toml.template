@@ -1,7 +1,8 @@
 # Written to config/config.toml by setup.sh. docs/gitlab.md, "Laptop runner".
-# Jobs at once. A heavy job (tests, image build, AI agent) uses about 3-5 GiB in practice and at
-# most memory + service_memory (8 GiB, the same caps as the cluster runner). Memory would allow
-# more, but every AI agent spends Claude tokens: Kangaroo Court caps agents at AI_PARALLEL anyway.
+# Jobs at once. A heavy job (tests, image build) uses about 3-5 GiB in practice, an AI agent more
+# (it runs the e2e suite), and at most memory + service_memory (12 GiB, the cluster runner's
+# biggest pod). Memory would allow more, but every AI agent spends Claude tokens: Kangaroo Court
+# caps agents at AI_PARALLEL anyway.
 concurrent = 3
 check_interval = 3
 
@@ -34,9 +35,11 @@ fi
     # Docker Hub's anonymous pull limit is easy to hit with many jobs; images change rarely.
     pull_policy = ["if-not-present"]
     volumes = ["/cache"]
-    # Nothing else caps a Docker job: the job container (Next.js build, tests, Claude, Chromium)...
-    cpus = "4"
-    memory = "4g"
+    # Nothing else caps a Docker job: the job container (Next.js build, tests, Claude, the e2e
+    # suite's app servers and browsers; sized for Kangaroo Court's AI agent, since the Docker
+    # executor can't size one job differently)...
+    cpus = "6"
+    memory = "8g"
     # ...and the dind service, which runs Postgres, Garage and Mailpit.
     service_cpus = "4"
     service_memory = "4g"

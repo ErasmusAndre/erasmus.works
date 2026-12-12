@@ -36,10 +36,15 @@ runners:
         # Close to real use (a Next.js build or the test run peaks around 2-3Gi), so the scheduler
         # doesn't place a job on a node that can't hold it. 1Gi let two jobs overcommit node 1.
         memory_request = "2Gi"
-        # Small jobs (image retags, deploy bumps) set KUBERNETES_CPU_REQUEST / KUBERNETES_MEMORY_REQUEST
-        # lower, so they don't wait behind a build for 2Gi they never use. Capped at the defaults above.
-        cpu_request_overwrite_max_allowed = "500m"
-        memory_request_overwrite_max_allowed = "2Gi"
+        # Jobs may set KUBERNETES_CPU_REQUEST / KUBERNETES_MEMORY_REQUEST and the matching *_LIMIT
+        # themselves, up to these. Small jobs (image retags, deploy bumps) ask for less, so they don't
+        # wait behind a build for 2Gi they never use. Kangaroo Court's ai-issue asks for more (2 CPUs
+        # and 4Gi, at most 6 CPUs and 8Gi): it runs the e2e suite (a production build, app servers
+        # and browsers) next to Claude Code.
+        cpu_request_overwrite_max_allowed = "2"
+        memory_request_overwrite_max_allowed = "4Gi"
+        cpu_limit_overwrite_max_allowed = "6"
+        memory_limit_overwrite_max_allowed = "8Gi"
         service_cpu_request = "100m"
         service_memory_request = "256Mi"
         helper_cpu_request = "50m"

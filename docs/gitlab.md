@@ -74,7 +74,9 @@ up to six jobs at a time (`concurrent`; why six is in `values.yaml`), privileged
 that dind starts are not counted in those limits (they land outside the pod's cgroup), so heavy work
 such as image builds should not run in dind; Kangaroo Court builds with rootless BuildKit. Heavy jobs request
 2Gi and wait up to an hour for room; light jobs ask for less
-(`KUBERNETES_MEMORY_REQUEST`). Since node 1 went to 40 GB, six heavy jobs fit at once. It talks to
+(`KUBERNETES_MEMORY_REQUEST`), and Kangaroo Court's `ai-issue` more (4Gi, at most 6 CPUs and 8Gi), since it runs
+the e2e suite next to Claude Code. How far a job may change its own size is capped by the
+`*_overwrite_max_allowed` settings in `values.yaml`. Since node 1 went to 40 GB, six heavy jobs fit at once. It talks to
 GitLab in-cluster, because Cloudflare Access blocks the public hostname for tokens.
 
 Job caches (`cache:` in a project's `.gitlab-ci.yml`, such as Kangaroo Court's npm cache) go to the Garage
@@ -107,8 +109,8 @@ Everything for it lives in GitLab settings, not in this repo:
 The laptop joins as a second runner while it is on the home LAN, so a long `ai::ready` list (Kangaroo Court
 runs agents for different issues in parallel) doesn't wait for the cluster's one or two heavy
 slots. It is a project runner on `erasmusworks/roocourt` with the Docker executor, files in
-`linux/gitlab-runner/`: three jobs at a time, privileged, `localhost` forwarded to the jobs' docker:dind (`pre_build_script`), the same memory caps per job as the
-cluster runner. It reaches GitLab at the public URL through the Access bypass paths above, and its
+`linux/gitlab-runner/`: three jobs at a time, privileged, `localhost` forwarded to the jobs' docker:dind (`pre_build_script`), job containers sized like the cluster
+runner's biggest pod (6 CPUs, 8 GB) plus 4 GB for dind. It reaches GitLab at the public URL through the Access bypass paths above, and its
 npm cache is local (the Garage cache is in-cluster only).
 
 Set up once:
