@@ -58,6 +58,10 @@ spec:
           env:
             - name: AUTH_URL
               value: https://play.roocourt.com
+            # Rate limits count the visitor's real address: every request comes through the Cloudflare
+            # tunnel, which sets CF-Connecting-IP; the first X-Forwarded-For entry is the client's to fake.
+            - name: CLIENT_IP_HEADER
+              value: CF-Connecting-IP
             - name: AUTH_EMAIL_FROM
               value: Kangaroo Court <no-reply@roocourt.com>
             # Who runs the app, on its privacy policy (/privacy).
