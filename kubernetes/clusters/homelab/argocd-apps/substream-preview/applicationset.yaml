@@ -1,0 +1,63 @@
+# One SubStream preview per open merge request into acceptance on gitlab.erasmus.works:
+# https://substream-mr-<MR number>.erasmus.works (Expo Go: exps://substream-mr-<MR number>.erasmus.works),
+# from kubernetes/apps/substream-preview with the MR's image (the app's CI publishes sha-<short> for MR
+# pipelines). When the MR is merged or closed the generator drops it, Argo deletes the Application, and
+# the finalizer deletes everything in it, namespace included. See docs/substream.md.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: substream-preview
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - pullRequest:
+        gitlab:
+          # In-cluster: Cloudflare Access guards the public hostname.
+          api: http://gitlab.app-gitlab.svc.cluster.local
+          project: erasmusworks/substream
+          tokenRef:
+            secretName: argocd-gitlab-substream
+            key: token
+          pullRequestState: opened
+        filters:
+          - targetBranchMatch: ^acceptance$
+        # Polls GitLab for new MRs and pushes; the image itself lands a few minutes later.
+        requeueAfterSeconds: 120
+  template:
+    metadata:
+      name: substream-mr-{{ .number }}
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: apps
+      source:
+        repoURL: https://github.com/ErasmusAndre/erasmus.works.git
+        targetRevision: main
+        path: kubernetes/apps/substream-preview
+        kustomize:
+          # Every resource, and the Namespace's own name.
+          namespace: app-substream-mr-{{ .number }}
+          images:
+            - ghcr.io/erasmusandre/substream-web:sha-{{ .head_short_sha_7 }}
+          patches:
+            - target:
+                kind: HTTPRoute
+                name: substream
+              patch: |
+                - op: replace
+                  path: /spec/hostnames
+                  value:
+                    - substream-mr-{{ .number }}.erasmus.works
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: app-substream-mr-{{ .number }}
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - ServerSideApply=true

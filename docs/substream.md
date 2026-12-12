@@ -21,6 +21,25 @@ per client) and nginx sends `X-Robots-Tag: noindex`.
 The hostname needs no Cloudflare dashboard step: the tunnel's wildcard `*.erasmus.works` route sends it to
 Envoy, and external-dns creates the proxied DNS record from the HTTPRoute.
 
+## Previews (one per merge request)
+
+Every open merge request into `acceptance` gets its own copy at `https://substream-mr-<MR number>.erasmus.works`
+(Expo Go: `exps://substream-mr-<MR number>.erasmus.works`). Merging or closing the MR removes it.
+
+- The app's CI (with `PREVIEW_DOMAIN=erasmus.works`) builds every MR commit and, once its tests pass, publishes
+  `ghcr.io/erasmusandre/substream-web:sha-<short>`. The MR shows a "View app" link (environment `review/mr-<n>`).
+- The `substream-preview` ApplicationSet (`kubernetes/clusters/homelab/argocd-apps/substream-preview/`) polls
+  GitLab every 2 minutes through the in-cluster API, with the token in `argocd-gitlab-substream`. For each open
+  MR it creates the Application `substream-mr-<n>` from `kubernetes/apps/substream-preview`: the acceptance app
+  in the namespace `app-substream-mr-<n>`, with the hostname and image tag patched in.
+- A new push changes the image tag at once; the image exists a few minutes later, so the new pod waits in
+  `ImagePullBackOff` while the old one keeps serving, and turns Degraded (ntfy alert) after 20 minutes without one.
+- Merged or closed: the generator drops it, the resources finalizer deletes the namespace, and external-dns the
+  DNS record. Check for leftovers: `kubectl get ns | grep app-substream-mr` should list only open MRs.
+
+Public like acceptance, for the same reason (Access above): the wildcard tunnel route serves the new hostnames
+with no dashboard step. Unlike Kangaroo Court's previews, there is no Access app for `substream-mr-*`.
+
 ## First setup
 
 1. The app's GitLab CI/CD variables: `REGISTRY_IMAGE=ghcr.io/erasmusandre/substream-web`, `REGISTRY_USER`,
@@ -30,3 +49,11 @@ Envoy, and external-dns creates the proxied DNS record from the HTTPRoute.
 2. Commit this app, with `app-substream` in the `apps` project's destinations
    (`kubernetes/infra/argocd/project-apps.yaml`), or Argo refuses it. Until the first acceptance build bumps the tag, the pod waits in `ImagePullBackOff` on
    the placeholder `sha-0000000`.
+3. Previews: a GitLab project access token `argocd-substream-preview` on erasmusworks/substream (role Reporter,
+   scope `read_api`, at most a year: renew it before it expires) in Bitwarden as `argocd-gitlab-substream-token`
+   (`./linux/bws-secrets.sh create argocd-gitlab-substream-token:prompt`), `app-substream-mr-*` in the `apps`
+   project's destinations, and the app's CI/CD variable `PREVIEW_DOMAIN=erasmus.works`. `REGISTRY_PASSWORD`
+   must stay unprotected: MR branches like `ai/*` can't read protected variables.
+4. The laptop runner (`linux/gitlab-runner`), for agent runs: add `erasmusworks/substream.git` to the bypass
+   paths of the Access app `gitlab.erasmus.works API` (`docs/gitlab.md`), or its clone ends on the Access login
+   page, then enable the runner for the project (Settings → CI/CD → Runners). Then update `docs/gitlab.md`.

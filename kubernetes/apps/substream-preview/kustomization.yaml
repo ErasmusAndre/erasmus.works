@@ -1,0 +1,10 @@
+# One preview of SubStream per open merge request, deployed by the substream-preview ApplicationSet
+# (kubernetes/clusters/homelab/argocd-apps/substream-preview). It is the acceptance app
+# (kubernetes/apps/substream) in its own namespace; the ApplicationSet sets the MR number
+# (namespace, hostname) and the MR's image tag. The values here are placeholders.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: app-substream-mr-0
+resources:
+  - namespace.yaml
+  - ../substream

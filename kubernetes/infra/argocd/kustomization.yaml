@@ -7,6 +7,7 @@ resources:
   - github-webhook-secret.yaml
   - notifications-secret.yaml
   - gitlab-roocourt-token.yaml
+  - gitlab-substream-token.yaml
 
   # Networking
   - httproute.yaml

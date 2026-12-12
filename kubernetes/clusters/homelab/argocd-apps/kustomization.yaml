@@ -22,3 +22,4 @@ resources:
   - ntfy/application.yaml
   - roocourt/application.yaml
   - substream/application.yaml
+  - substream-preview/applicationset.yaml
