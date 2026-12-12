@@ -8,6 +8,12 @@ configMapGenerator:
       - icon.png
       - favicon.png
       - lilita-one.woff2
+      - shot-kudos.webp
+      - shot-fine.webp
+      - shot-challenge.webp
+      - shot-chest.webp
+      - shot-finale.webp
+      - shot-board.webp
 resources:
   - app.yaml
   - httproute.yaml

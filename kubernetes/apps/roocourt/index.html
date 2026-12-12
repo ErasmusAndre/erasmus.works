@@ -104,25 +104,21 @@
   .mode ul { list-style: none; padding: 0; margin: 1.2rem 0 0; display: grid; gap: .55rem; font-family: var(--display); font-size: 1.2rem; }
   .mode li { display: flex; gap: .6rem; align-items: center; background: rgba(11,31,68,.25); border-radius: .8rem; padding: .4rem .7rem; box-shadow: inset 0 2px 0 rgba(0,0,0,.15); }
 
-  /* Showcase: a phone with a leaderboard */
+  /* Real screenshots of the game (made by the app repo's scripts/store-listing.ts), in a phone frame. */
+  .phone { width: 300px; margin-inline: auto; border: 4px solid var(--ink); border-radius: 2.4rem; padding: 10px; background: #13213f; box-shadow: 0 12px 0 var(--ink), 0 30px 60px rgba(0,0,0,.3); }
+  .phone img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 1.7rem; }
   .show { display: grid; gap: 3rem; grid-template-columns: 1fr 1fr; align-items: center; }
   .show h2 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin-bottom: 1rem; }
   .show p { font-weight: 600; font-size: 1.15rem; max-width: 26em; }
-  .phone { width: 300px; margin-inline: auto; border: 4px solid var(--ink); border-radius: 2.6rem; padding: 12px; background: #13213f; box-shadow: 0 12px 0 var(--ink), 0 30px 60px rgba(0,0,0,.3); transform: rotate(3deg); }
-  .screen { border-radius: 2rem; overflow: hidden; padding: 1.1rem .8rem 1.2rem; background: radial-gradient(120% 60% at 50% -10%, rgba(255,255,255,.28), transparent 60%), linear-gradient(180deg, var(--sky-top), var(--sky-bottom)); }
-  .screen .title { text-align: center; font-size: 1.7rem; margin-bottom: .8rem; }
-  .row { display: flex; align-items: center; gap: .55rem; background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: .9rem; padding: .45rem .6rem; margin-bottom: .5rem; box-shadow: 0 3px 0 var(--ink); font-family: var(--display); font-size: 1.05rem; }
-  .row.first { background: linear-gradient(180deg, #ffe07a, var(--gold)); }
-  .row .rank { width: 1.6rem; text-align: center; }
-  .row .face { width: 2rem; height: 2rem; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: 1.1rem; background: #e6eeff; }
-  .row .name { flex: 1; }
-  .row .pts { font-size: 1.15rem; }
-  .lane { height: 6px; border-radius: 3px; background: rgba(11,31,68,.15); margin-top: 3px; overflow: hidden; }
-  .lane i { display: block; height: 100%; background: var(--go); }
-  .toast { margin-top: .9rem; border: 2px solid var(--ink); border-radius: .9rem; padding: .55rem .7rem .55rem 1rem; background: #fff; color: var(--ink); box-shadow: 0 3px 0 var(--ink); font-weight: 700; font-size: .9rem; display: flex; gap: .5rem; align-items: center; position: relative; overflow: hidden; }
-  .toast::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--go); }
-  .toast.fine::before { background: var(--stop); }
-  .toast .e { font-size: 1.5rem; }
+  .show .phone { transform: rotate(3deg); }
+
+  /* A row of phones: five across on a wide screen, swiped sideways on a phone. */
+  .strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.4rem; list-style: none; margin: 0; padding: 0; }
+  .strip li { text-align: center; }
+  .strip .phone { width: 100%; border-width: 3px; border-radius: 1.8rem; padding: 7px; box-shadow: 0 8px 0 var(--ink), 0 20px 40px rgba(0,0,0,.25); }
+  .strip .phone img { border-radius: 1.3rem; }
+  .strip li:nth-child(odd) .phone { transform: rotate(-2deg); } .strip li:nth-child(even) .phone { transform: rotate(2deg); }
+  .strip h3 { font-size: 1.5rem; margin-top: 1.3rem; }
 
   /* Final call */
   .final { text-align: center; padding: 5rem 0 5.5rem; }
@@ -145,7 +141,11 @@
     .mode { padding: 1.5rem; }
     .show { grid-template-columns: 1fr; text-align: center; }
     .show p { margin-inline: auto; }
-    .phone { transform: none; width: min(300px, 100%); }
+    .show .phone { transform: none; width: min(300px, 100%); }
+    .strip { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 62%; overflow-x: auto; scroll-snap-type: x mandatory;
+      margin-inline: -1.25rem; padding: .5rem 1.25rem 1.5rem; scrollbar-width: none; }
+    .strip::-webkit-scrollbar { display: none; }
+    .strip li { scroll-snap-align: center; }
   }
   @media (prefers-reduced-motion: reduce) { .rays, .float, .icon-wrap img { animation: none; } html { scroll-behavior: auto; } }
 </style>
@@ -235,29 +235,32 @@
     </div>
   </section>
 
-  <section class="band" aria-labelledby="board">
-    <div class="wrap show">
-      <div>
-        <h2 id="board" class="outline">Who's on top today?</h2>
-        <p>Every kudos and fine lands on a live leaderboard. Pick a theme to fit the occasion, from a summer beach house to a snow trip, and Skip the kangaroo 🦘 shows everyone the ropes.</p>
-        <p>No real money. Just the bragging rights.</p>
-      </div>
-      <div class="phone" aria-hidden="true">
-        <div class="screen">
-          <div class="title display outline">🏆 Leaderboard</div>
-          <div class="row first"><span class="rank">1</span><span class="face">🦁</span><span class="name">Riley<div class="lane"><i style="width:100%"></i></div></span><span class="pts">42</span></div>
-          <div class="row"><span class="rank">2</span><span class="face">🐨</span><span class="name">Sam<div class="lane"><i style="width:81%"></i></div></span><span class="pts">34</span></div>
-          <div class="row"><span class="rank">3</span><span class="face">🦊</span><span class="name">Jordan<div class="lane"><i style="width:64%"></i></div></span><span class="pts">27</span></div>
-          <div class="row"><span class="rank">4</span><span class="face">🐼</span><span class="name">Casey<div class="lane"><i style="width:45%"></i></div></span><span class="pts">19</span></div>
-          <div class="row"><span class="rank">5</span><span class="face">🐸</span><span class="name">Alex<div class="lane"><i style="width:21%"></i></div></span><span class="pts">9</span></div>
-          <div class="toast"><span class="e">👏</span>Sam gave Riley kudos: pancakes for everyone</div>
-          <div class="toast fine"><span class="e">🍅</span>Alex was fined: phone at the dinner table</div>
-        </div>
-      </div>
+  <section class="band" aria-labelledby="action">
+    <div class="wrap">
+      <h2 id="action" class="section-title outline">See it in action</h2>
+      <p class="section-sub" style="margin-bottom:2.6rem">Real screens from the game.</p>
+      <ul class="strip">
+        <li><div class="phone"><img src="/shot-kudos.webp" width="540" height="960" loading="lazy" decoding="async" alt="Kudos for Riley, from Jordan: rode a huge wave all the way in. Pass or Back it."></div><h3 class="outline-sm">Back the kudos</h3></li>
+        <li><div class="phone"><img src="/shot-fine.webp" width="540" height="960" loading="lazy" decoding="async" alt="Giving Jordan a fine for stealing someone's towel, with ideas to pick from."></div><h3 class="outline-sm">Hand out fines</h3></li>
+        <li><div class="phone"><img src="/shot-challenge.webp" width="540" height="960" loading="lazy" decoding="async" alt="Casey's challenge in a circle: first to cook a whole meal for someone else wins 5 points."></div><h3 class="outline-sm">Set challenges</h3></li>
+        <li><div class="phone"><img src="/shot-chest.webp" width="540" height="960" loading="lazy" decoding="async" alt="A chest opened on a trip: pick Double or nothing or Fog of War."></div><h3 class="outline-sm">Win power-ups</h3></li>
+        <li><div class="phone"><img src="/shot-finale.webp" width="540" height="960" loading="lazy" decoding="async" alt="The finale: the race replayed day by day, and Jordan wins."></div><h3 class="outline-sm">Crown a winner</h3></li>
+      </ul>
     </div>
   </section>
 
-  <section class="final sky" aria-labelledby="start">
+  <section class="sky" aria-labelledby="board">
+    <div class="wrap show">
+      <div>
+        <h2 id="board" class="outline">Who's on top today?</h2>
+        <p class="outline-sm">Every kudos and fine lands on a live leaderboard. Pick a theme to fit the occasion, from a summer beach house to a snow trip, and Skip the kangaroo 🦘 shows everyone the ropes.</p>
+        <p class="outline-sm">No real money. Just the bragging rights.</p>
+      </div>
+      <div class="phone"><img src="/shot-board.webp" width="540" height="960" loading="lazy" decoding="async" alt="The overall leaderboard on day 2 of a beach house trip: Jordan leads with 12 points."></div>
+    </div>
+  </section>
+
+  <section class="final band" aria-labelledby="start">
     <div class="wrap">
       <span class="judge" aria-hidden="true">🦘</span>
       <h2 id="start" class="outline">Court is in session!</h2>
