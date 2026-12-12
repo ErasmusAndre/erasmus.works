@@ -58,7 +58,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: reset
-              image: alpine/kubectl:1.37.2
+              image: alpine/kubectl:1.37.4
               env:
                 - name: HOME
                   value: /tmp
