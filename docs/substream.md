@@ -27,5 +27,6 @@ Envoy, and external-dns creates the proxied DNS record from the HTTPRoute.
    `REGISTRY_PASSWORD` (a GitHub token with `write:packages`), and for the deploy commit `DEPLOY_REPO`
    (this repo's HTTPS URL), `DEPLOY_TOKEN` (write access to it) and
    `ACCEPTANCE_DEPLOY_FILE=kubernetes/apps/substream/app.yaml`.
-2. Commit this app. Until the first acceptance build bumps the tag, the pod waits in `ImagePullBackOff` on
+2. Commit this app, with `app-substream` in the `apps` project's destinations
+   (`kubernetes/infra/argocd/project-apps.yaml`), or Argo refuses it. Until the first acceptance build bumps the tag, the pod waits in `ImagePullBackOff` on
    the placeholder `sha-0000000`.
