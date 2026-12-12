@@ -16,6 +16,8 @@
     "prEditedNotification",
     "prIgnoreNotification"
   ],
+  "prConcurrentLimit": 20,
+  "prHourlyLimit": 0,
   "rangeStrategy": "pin",
   "enabledManagers": [
     "argocd",
