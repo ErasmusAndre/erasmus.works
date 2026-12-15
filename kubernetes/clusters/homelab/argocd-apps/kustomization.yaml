@@ -23,3 +23,4 @@ resources:
   - roocourt/application.yaml
   - substream/application.yaml
   - substream-preview/applicationset.yaml
+  - substream-social/application.yaml

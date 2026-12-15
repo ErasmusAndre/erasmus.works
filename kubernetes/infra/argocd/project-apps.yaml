@@ -61,6 +61,8 @@ spec:
     # One namespace per SubStream merge request preview (substream-preview ApplicationSet).
     - namespace: app-substream-mr-*
       server: https://kubernetes.default.svc
+    - namespace: app-substream-social
+      server: https://kubernetes.default.svc
   clusterResourceWhitelist:
     - group: '*'
       kind: '*'
