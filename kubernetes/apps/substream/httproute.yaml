@@ -1,13 +1,11 @@
-# Two addresses for the same app (docs/substream.md, Access):
-# - acc.substream.social: for browsers, behind Cloudflare Access (GitHub login). external-dns only manages
-#   erasmus.works: its DNS record, tunnel route and Access app are set by hand in Cloudflare.
-# - substream.erasmus.works: for Expo Go, public on purpose: Expo Go can't sign in to Access, and the image
-#   holds only the app's own code (no secrets, no user data; the app talks to the Fediverse directly).
+# Behind Cloudflare Access (GitHub login). external-dns only manages erasmus.works: the DNS record, tunnel
+# route and Access app of acc.substream.social are set by hand in Cloudflare (docs/substream.md, Access).
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
   name: substream
   annotations:
+    # For the previews, which reuse this route with an erasmus.works hostname.
     external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
 spec:
   parentRefs:
@@ -17,7 +15,6 @@ spec:
       kind: Gateway
   hostnames:
     - acc.substream.social
-    - substream.erasmus.works
   rules:
     - matches:
         - path:

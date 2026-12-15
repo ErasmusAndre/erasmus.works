@@ -18,7 +18,7 @@ Short reference for what is deployed in this repo.
 | `nta-collector` | Plain manifests | N/A | None | N/A | No | No | Dublin bus GTFS-R collector; public image from a friend's repo (`ghcr.io/riansmuts/nta-collector`); raw data on NAS, no backup by design |
 | `ntfy` | Plain manifests | SQLite | VolSync | N/A | No | No | Push notifications; built-in auth, deny-all by default |
 | `roocourt` | Plain manifests | N/A | N/A | N/A | N/A | N/A | `roocourt.com`: just the Kangaroo Court logo, linking to `play.roocourt.com`; roocourt.com DNS and tunnel routes are set by hand in Cloudflare, not by external-dns |
-| `substream` | Plain manifests | N/A | N/A | N/A | No | Cloudflare Access (`acc.substream.social` only) | SubStream acceptance at `acc.substream.social` (browser) and `substream.erasmus.works` (Expo Go, public on purpose): static nginx image (web app + Expo Go bundle); private GHCR image; see `docs/substream.md` |
+| `substream` | Plain manifests | N/A | N/A | N/A | No | Cloudflare Access | SubStream acceptance at `acc.substream.social`: static nginx image (web app + Expo Go bundle); DNS, tunnel route and Access app set by hand in Cloudflare; private GHCR image; see `docs/substream.md` |
 | `substream-social` | Plain manifests | Bundled | None | None | No | No | `substream.social`: SubStream "coming soon" page, and the test data service at `/api/test-data` (SQLite, 30 days, no backup by design; see `docs/substream.md`); substream.social DNS and tunnel routes are set by hand in Cloudflare, not by external-dns |
 
 ## Infra

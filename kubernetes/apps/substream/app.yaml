@@ -1,5 +1,5 @@
 # SubStream acceptance: the acceptance branch of erasmusworks/substream as a static nginx image,
-# the web app for browsers and the bundle Expo Go opens (exps://substream.erasmus.works).
+# the web app at acc.substream.social. The image also holds the bundle Expo Go opens, which only previews use.
 # No database, secrets or state. The app's CI bumps the sha tag below on every acceptance build
 # (deploy-acceptance, ACCEPTANCE_DEPLOY_FILE). See docs/substream.md.
 apiVersion: apps/v1
