@@ -54,6 +54,6 @@ with no dashboard step. Unlike Kangaroo Court's previews, there is no Access app
    (`./linux/bws-secrets.sh create argocd-gitlab-substream-token:prompt`), `app-substream-mr-*` in the `apps`
    project's destinations, and the app's CI/CD variable `PREVIEW_DOMAIN=erasmus.works`. `REGISTRY_PASSWORD`
    must stay unprotected: MR branches like `ai/*` can't read protected variables.
-4. The laptop runner (`linux/gitlab-runner`), for agent runs: add `erasmusworks/substream.git` to the bypass
-   paths of the Access app `gitlab.erasmus.works API` (`docs/gitlab.md`), or its clone ends on the Access login
-   page, then enable the runner for the project (Settings → CI/CD → Runners). Then update `docs/gitlab.md`.
+4. The laptop runner (`linux/gitlab-runner`), for agent runs and any other job: `erasmusworks/substream.git` in
+   the bypass paths of the Access app `gitlab.erasmus.works API` (`docs/gitlab.md`), or its clone ends on the
+   Access login page, then enable the runner for the project (Settings → CI/CD → Runners; unlock it first).

@@ -12,8 +12,9 @@ needs a lot more memory spread over many pods, so it is not used here.
   a Bypass path like ArgoCD's `/api/webhook`.
 - The Access app `gitlab.erasmus.works API` bypasses `/api/v4` and `/api/graphql` (reusable `Bypass`
   policy), so `glab` and scripts work from anywhere with a personal access token; GitLab checks the
-  token itself. It also bypasses `erasmusworks/roocourt.git`, so the Kangaroo Court repo clones and pushes over
-  HTTPS from outside (the laptop runner relies on this and on `/api/v4`). Log in with
+  token itself. It also bypasses `erasmusworks/roocourt.git` and `erasmusworks/substream.git`, so the Kangaroo
+  Court and SubStream repos clone and push over HTTPS from outside (the laptop runner relies on this and on
+  `/api/v4`; another project needs its own path here first, or its jobs end on the Access login page). Log in with
   `glab auth login --hostname gitlab.erasmus.works --ssh-hostname gitlab-ssh.homelab --git-protocol ssh`
   so glab maps the `gitlab-ssh.homelab` remotes to the API host.
 - SSH: `git@gitlab-ssh.homelab` → MetalLB `192.168.20.243:22`, LAN only.
@@ -107,13 +108,13 @@ Everything for it lives in GitLab settings, not in this repo:
 
 ## Laptop Runner
 
-The laptop joins as a second runner while it is on the home LAN, and Kangaroo Court's AI agents run there
-first: it has more and faster CPUs than node 1. Its runner tag `ai-agent` is the project's `AI_RUNNER_TAG`;
+The laptop joins as a second runner while it is on the home LAN, and Kangaroo Court's and SubStream's AI agents run there
+first: it has more and faster CPUs than node 1. Its runner tag `ai-agent` is each project's `AI_RUNNER_TAG`;
 while it is online (`AI_RUNNERS_TOKEN` lets the agent check), agent runs go only to it, otherwise to any
 runner (Kangaroo Court's `docs/ai-agent.md`, "Preferred runner and restarts"). It still takes untagged jobs too.
-It is a project runner on `erasmusworks/roocourt` with the Docker executor, files in
+It is a project runner on `erasmusworks/roocourt`, also enabled for `erasmusworks/substream`, with the Docker executor, files in
 `linux/gitlab-runner/`: three jobs at a time, privileged, `localhost` forwarded to the jobs' docker:dind (`pre_build_script`), job containers
-capped at 8 CPUs and 12 GB plus 4 CPUs and 4 GB for dind; `AI_PARALLEL=2` keeps two agents at most within 16 of its 20 CPUs. It reaches GitLab at the public URL through the Access bypass paths above, and its
+capped at 8 CPUs and 12 GB plus 4 CPUs and 4 GB for dind; `AI_PARALLEL=2` keeps one project's agents within 16 of its 20 CPUs (it counts per project, so with both busy three heavy jobs share the 20). It reaches GitLab at the public URL through the Access bypass paths above, and its
 npm cache is local (the Garage cache is in-cluster only).
 
 Set up once:
