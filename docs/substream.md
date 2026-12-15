@@ -1,7 +1,9 @@
 # SubStream acceptance
 
 `https://acc.substream.social` runs the `acceptance` branch of `gitlab.erasmus.works/erasmusworks/substream`:
-the web app in a browser, behind a GitHub login (Cloudflare Access). There is no production yet.
+the web app in a browser, and the same build in Expo Go on a phone (`exps://acc.substream.social`,
+"Enter URL manually"). The app's own `docs/deploy.md` (Expo Go) explains how one image does both.
+There is no production yet.
 
 ## How it works
 
@@ -12,14 +14,15 @@ the web app in a browser, behind a GitHub login (Cloudflare Access). There is no
 
 ## Access
 
-The Access app `SubStream acceptance` guards `acc.substream.social` with the `Homelab-Admin` policy, and GitHub as
-the only login method. external-dns only manages `erasmus.works`, so three things are set by hand in Cloudflare:
-the Access app, the tunnel route to Envoy and the DNS record. Add the Access app first, so the address is never open.
+Public on purpose: Expo Go can't sign in through Cloudflare Access. That's safe because the image holds only the
+app's own code. The app talks to Fediverse servers straight from the phone, so nothing of a user's passes through
+the homelab but the anonymous test data (below). The route has the landing page's rate limit (300 requests a
+minute per client) and nginx sends `X-Robots-Tag: noindex`.
 
-Expo Go can't sign in through Access, so it can't open acceptance; it can open a preview (below).
-
-The route has the landing page's rate limit (300 requests a minute per client) and nginx sends
-`X-Robots-Tag: noindex`.
+external-dns only manages `erasmus.works`, so three things are set by hand in Cloudflare: the tunnel route to
+Envoy, the DNS record, and the Access app `SubStream acceptance`. That app has the `Bypass` policy, which lets
+everyone in, next to `Homelab-Admin` with GitHub as the only login. To put acceptance behind the GitHub login,
+remove `Bypass` from it; Expo Go then stops working.
 
 ## Previews (one per merge request)
 
@@ -37,10 +40,9 @@ Every open merge request into `acceptance` gets its own copy at `https://substre
 - Merged or closed: the generator drops it, the resources finalizer deletes the namespace, and external-dns the
   DNS record. Check for leftovers: `kubectl get ns | grep app-substream-mr` should list only open MRs.
 
-Public on purpose, so Expo Go can open them. That's safe because the image holds only the app's own code: the app
-talks to Fediverse servers straight from the phone, so nothing of a user's passes through the homelab but the
-anonymous test data (below). The tunnel's wildcard `*.erasmus.works` route serves the new hostnames with no
-dashboard step, and external-dns adds the DNS record. Unlike Kangaroo Court's previews, there is no Access app for `substream-mr-*`.
+Public like acceptance, for the same reason (Access above). The tunnel's wildcard `*.erasmus.works` route serves
+the new hostnames with no dashboard step, and external-dns adds the DNS record.
+Unlike Kangaroo Court's previews, there is no Access app for `substream-mr-*`.
 
 ## Test data
 

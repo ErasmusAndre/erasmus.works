@@ -1,5 +1,5 @@
-# Behind Cloudflare Access (GitHub login). external-dns only manages erasmus.works: the DNS record, tunnel
-# route and Access app of acc.substream.social are set by hand in Cloudflare (docs/substream.md, Access).
+# Public on purpose, so Expo Go can open it (docs/substream.md, Access). external-dns only manages
+# erasmus.works: the DNS record, tunnel route and Access app of acc.substream.social are set by hand in Cloudflare.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
