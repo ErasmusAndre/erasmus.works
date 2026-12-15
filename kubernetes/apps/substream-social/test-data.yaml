@@ -1,0 +1,108 @@
+# Takes the test data SubStream's test builds send (docs/substream.md, Test data). The whole service is
+# test-data/server.mjs, run from a ConfigMap.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: substream-test-data
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: substream-test-data
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  strategy:
+    type: Recreate
+    rollingUpdate: null
+  replicas: 1
+  selector:
+    matchLabels:
+      app: substream-test-data
+  template:
+    metadata:
+      labels:
+        app: substream-test-data
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: test-data
+          image: node:24-alpine
+          command: ["node", "/app/server.mjs"]
+          env:
+            - name: READ_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: substream-test-data
+                  key: READ_TOKEN
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - name: http
+              containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /api/test-data/healthz
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /api/test-data/healthz
+              port: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: app
+              mountPath: /app
+              readOnly: true
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: app
+          configMap:
+            name: substream-test-data-app
+        - name: data
+          persistentVolumeClaim:
+            claimName: substream-test-data
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: substream-test-data
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  selector:
+    app: substream-test-data
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

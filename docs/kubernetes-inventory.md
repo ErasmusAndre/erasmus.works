@@ -19,7 +19,7 @@ Short reference for what is deployed in this repo.
 | `ntfy` | Plain manifests | SQLite | VolSync | N/A | No | No | Push notifications; built-in auth, deny-all by default |
 | `roocourt` | Plain manifests | N/A | N/A | N/A | N/A | N/A | `roocourt.com`: just the Kangaroo Court logo, linking to `play.roocourt.com`; roocourt.com DNS and tunnel routes are set by hand in Cloudflare, not by external-dns |
 | `substream` | Plain manifests | N/A | N/A | N/A | No | No | SubStream acceptance at `substream.erasmus.works`: static nginx image (web app + Expo Go bundle), public on purpose; private GHCR image; see `docs/substream.md` |
-| `substream-social` | Plain manifests | N/A | N/A | N/A | N/A | N/A | `substream.social`: SubStream "coming soon" page; substream.social DNS and tunnel routes are set by hand in Cloudflare, not by external-dns |
+| `substream-social` | Plain manifests | Bundled | None | None | No | No | `substream.social`: SubStream "coming soon" page, and the test data service at `/api/test-data` (SQLite, 30 days, no backup by design; see `docs/substream.md`); substream.social DNS and tunnel routes are set by hand in Cloudflare, not by external-dns |
 
 ## Infra
 

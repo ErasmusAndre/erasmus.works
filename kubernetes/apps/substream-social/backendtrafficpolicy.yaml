@@ -1,0 +1,22 @@
+# Anyone can send test data (the app holds no secret), so each client gets only a few requests.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: substream-test-data
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: substream-test-data
+  rateLimit:
+    type: Local
+    local:
+      rules:
+        - clientSelectors:
+            - sourceCIDR:
+                value: 0.0.0.0/0
+                type: Distinct
+                invert: false
+          limit:
+            requests: 30
+            unit: Minute

@@ -7,6 +7,12 @@ configMapGenerator:
       - index.html
       - logo.png
       - favicon.png
+  - name: substream-test-data-app
+    files:
+      - test-data/server.mjs
 resources:
   - app.yaml
+  - externalsecret.yaml
+  - test-data.yaml
   - httproute.yaml
+  - backendtrafficpolicy.yaml

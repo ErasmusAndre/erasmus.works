@@ -55,6 +55,12 @@ config:
         Match kube.var.log.containers.kube-flannel-*_kube-system_kube-network-policies-*
         Regex log ^[WEF]\d{4}
 
+    # SubStream's test data is anonymous (docs/substream.md), but Envoy's access log has the sender's IP
+    [FILTER]
+        Name grep
+        Match kube.var.log.containers.envoy-*_envoy-gateway-system_envoy-*
+        Exclude log /api/test-data
+
   outputs: |
     [OUTPUT]
         Name http

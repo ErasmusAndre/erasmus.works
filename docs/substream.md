@@ -15,7 +15,7 @@ the web app in a browser, and the same build in Expo Go on a phone (`exps://subs
 
 Public on purpose, with no Cloudflare Access: Expo Go can't sign in through Access. That's safe because the
 image holds only the app's own code. The app talks to Fediverse servers straight from the phone, so nothing
-of a user's passes through the homelab. The route has the landing page's rate limit (300 requests a minute
+of a user's passes through the homelab but the anonymous test data (below). The route has the landing page's rate limit (300 requests a minute
 per client) and nginx sends `X-Robots-Tag: noindex`.
 
 The hostname needs no Cloudflare dashboard step: the tunnel's wildcard `*.erasmus.works` route sends it to
@@ -39,6 +39,23 @@ Every open merge request into `acceptance` gets its own copy at `https://substre
 
 Public like acceptance, for the same reason (Access above): the wildcard tunnel route serves the new hostnames
 with no dashboard step. Unlike Kangaroo Court's previews, there is no Access app for `substream-mr-*`.
+
+## Test data
+
+Test builds (acceptance, previews, local development) send anonymous test data and problem reports to
+`https://substream.social/api/test-data`. What is in it is in the app's SPEC §10.
+
+- **Service:** `kubernetes/apps/substream-social/test-data/server.mjs`, one Node file without packages, run from a
+  ConfigMap (`test-data.yaml`) with SQLite on a 1Gi volume. Its tests:
+  `node --test kubernetes/apps/substream-social/test-data/server.test.mjs`.
+- **Open to send, closed to read:** the app can't hold a secret, so anyone can post (30 requests a minute per
+  client, 512 KB each, 500 MB in all). Reading needs `substream-test-data-read-token` from Bitwarden.
+- **Kept 30 days, without addresses:** the service never keeps or logs the sender's IP, and fluent-bit leaves
+  Envoy's access log lines for this path out of VictoriaLogs (`kubernetes/infra/fluent-bit/values.yaml`). They
+  do stay in the Envoy pod's own log until it rotates.
+- **No backup**, on purpose: deleted has to mean deleted.
+- **Set up once:** `./linux/bws-secrets.sh create substream-test-data-read-token:hex`. The DNS record and tunnel
+  route are the landing page's.
 
 ## First setup
 
