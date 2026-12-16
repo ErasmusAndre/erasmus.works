@@ -34,6 +34,33 @@ endpoints:
       - "[STATUS] == 200"
     alerts:
       - type: ntfy
+  - name: outbound-github
+    group: internet
+    url: tcp://api.github.com:443
+    interval: 1m
+    conditions:
+      - "[CONNECTED] == true"
+    alerts:
+      - type: ntfy
+        description: "No outbound TCP: docs/runbooks/internet-outage.md"
+  - name: outbound-bitwarden
+    group: internet
+    url: tcp://identity.bitwarden.eu:443
+    interval: 1m
+    conditions:
+      - "[CONNECTED] == true"
+    alerts:
+      - type: ntfy
+        description: "No outbound TCP: docs/runbooks/internet-outage.md"
+  - name: outbound-cloudflare
+    group: internet
+    url: tcp://api.cloudflare.com:443
+    interval: 1m
+    conditions:
+      - "[CONNECTED] == true"
+    alerts:
+      - type: ntfy
+        description: "No outbound TCP: docs/runbooks/internet-outage.md"
 storage:
   type: sqlite
   caching: true
