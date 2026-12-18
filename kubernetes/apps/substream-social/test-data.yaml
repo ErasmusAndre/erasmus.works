@@ -44,7 +44,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: test-data
-          image: node:24-alpine
+          image: node:26-alpine
           command: ["node", "/app/server.mjs"]
           env:
             - name: READ_TOKEN
