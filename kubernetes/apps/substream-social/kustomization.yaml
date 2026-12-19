@@ -7,6 +7,7 @@ configMapGenerator:
       - index.html
       - privacy.html
       - delete-account.html
+      - child-safety.html
       - page.css
       - logo.png
       - favicon.png
