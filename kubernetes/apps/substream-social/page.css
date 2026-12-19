@@ -1,0 +1,14 @@
+/* Shared by the text pages (privacy.html, delete-account.html); index.html keeps its own. */
+body {
+  margin: 0; background: #08142d; color: #e8edf6;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.55;
+}
+main { max-width: 42rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+header a { display: inline-flex; align-items: center; gap: .6rem; color: #fff; text-decoration: none; font-weight: 600; font-size: 1.2rem; }
+header img { width: 40px; height: 40px; }
+h1 { font-size: clamp(1.8rem, 6vw, 2.4rem); line-height: 1.15; margin: 2rem 0 .25rem; }
+h2 { font-size: 1.25rem; margin: 2rem 0 .5rem; }
+p, li { color: #c6d1e5; }
+.updated { color: #8b9ab8; margin: 0 0 1.5rem; }
+a { color: #8fb6ff; }
+code { background: #13213f; padding: .1em .35em; border-radius: 4px; }

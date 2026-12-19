@@ -81,6 +81,10 @@ on node 2. Agents go to the laptop runner first (below); the cluster is their fa
 `*_overwrite_max_allowed` settings in `values.yaml`. Since node 1 went to 40 GB, six heavy jobs fit at once. It talks to
 GitLab in-cluster, because Cloudflare Access blocks the public hostname for tokens.
 
+Job artifacts may be up to 300 MB (Admin → Settings → CI/CD → Continuous Integration and Deployment → Maximum artifacts
+size; a GitLab setting, not in this repo): SubStream's `android-release` keeps an app bundle and an APK with native code
+for four CPU types, which went over the default 100 MB.
+
 Job caches (`cache:` in a project's `.gitlab-ci.yml`, such as Kangaroo Court's npm cache) go to the Garage
 bucket `gitlab-runner-cache`, whose objects expire after 14 days. The runner reads its key from the
 Bitwarden secret `gitlab-runner-cache-secret-access-key` (`externalsecret.yaml`); the bucket

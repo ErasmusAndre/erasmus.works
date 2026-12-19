@@ -1,4 +1,5 @@
-# substream.social: the SubStream landing page (one static "coming soon" page). The app itself is kubernetes/apps/substream.
+# substream.social: the SubStream landing page (a static "coming soon" page, with the privacy policy and the
+# delete-account page Google Play links to). The app itself is kubernetes/apps/substream.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

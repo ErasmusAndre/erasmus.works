@@ -5,6 +5,9 @@ configMapGenerator:
   - name: substream-social-content
     files:
       - index.html
+      - privacy.html
+      - delete-account.html
+      - page.css
       - logo.png
       - favicon.png
   - name: substream-test-data-app
