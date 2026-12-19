@@ -42,10 +42,12 @@ runners:
         # and 4Gi, at most 6 CPUs and 8Gi): it runs the e2e suite (a production build, app servers
         # and browsers) next to Claude Code. Two such runs on node 1 starved each other (tests timed
         # out and crashed); requesting 4 CPUs fits one per node, and none on node 2 (3.95 allocatable).
+        # SubStream's android-release needs the most memory (6Gi, at most 12Gi): Gradle and Kotlin hold
+        # about 4Gi before the C++ compilers start, and it was OOM-killed at 8Gi.
         cpu_request_overwrite_max_allowed = "4"
-        memory_request_overwrite_max_allowed = "4Gi"
+        memory_request_overwrite_max_allowed = "6Gi"
         cpu_limit_overwrite_max_allowed = "6"
-        memory_limit_overwrite_max_allowed = "8Gi"
+        memory_limit_overwrite_max_allowed = "12Gi"
         service_cpu_request = "100m"
         service_memory_request = "256Mi"
         helper_cpu_request = "50m"
