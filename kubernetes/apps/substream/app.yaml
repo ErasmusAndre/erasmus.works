@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: nginx
-          image: ghcr.io/erasmusandre/substream-web:sha-82c1044
+          image: ghcr.io/erasmusandre/substream-web:sha-1b8d0bc
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
