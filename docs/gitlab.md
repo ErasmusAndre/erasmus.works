@@ -126,8 +126,9 @@ Set up once:
    `gitlab-runner-lan`.
 
 The timer runs `lan-watch.sh` every 30s: it starts the `gitlab-runner-laptop` container when
-`gitlab-ssh.homelab` (`192.168.20.243:22`) answers and stops it when not. Off the LAN it stops at once
-and aborts its running jobs (SIGTERM, `compose.yml`), so GitLab hears about it straight away. `touch
+`gitlab-ssh.homelab` (`192.168.20.243:22`) answers and stops it after four failed checks in a row (about 2
+minutes), so a hiccup on bad Wi-Fi or the VPN doesn't cost a job. Stopping aborts its running jobs
+(SIGTERM, `compose.yml`), so GitLab hears about it straight away. `touch
 linux/gitlab-runner/paused` stops it gently instead: it takes no new jobs and stops once the running ones
 have finished (SIGQUIT; watch them with `docker logs -f gitlab-runner-laptop`). Do that before leaving or
 when the laptop needs its memory for the local AI model. A job that is running when the laptop sleeps is

@@ -37,3 +37,4 @@ tmp/
 linux/gitlab-runner/config/
 linux/gitlab-runner/paused
 linux/gitlab-runner/.draining
+linux/gitlab-runner/.misses
