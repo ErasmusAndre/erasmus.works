@@ -11,6 +11,8 @@ resources:
   - gatus-service.yaml
   - gatus-httproute.yaml
   - gatus-backendtrafficpolicy.yaml
+  - modem-watchdog-externalsecret.yaml
+  - modem-watchdog-deployment.yaml
 configMapGenerator:
   - name: kromgo-config
     files:
@@ -18,3 +20,6 @@ configMapGenerator:
   - name: gatus-config
     files:
       - config.yaml=gatus-config.yaml
+  - name: modem-watchdog
+    files:
+      - modem-watchdog.py

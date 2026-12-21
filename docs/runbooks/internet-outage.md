@@ -4,6 +4,18 @@ For when the home line half works: the public sites still load, but Argo CD, Ext
 
 The sites stay up because the Cloudflare tunnels run over QUIC (UDP).
 
+It happened again on 2026-12-21, from 11:39 to 17:14. The modem lost upstream channel 25 (16 T3 time-outs in its log) and all outbound TCP failed a minute later. This time the tunnels dropped too, so nothing at home could be reached. It came back without a restart.
+
+## Automatic restart
+
+`modem-watchdog` (`kubernetes/infra/status/manifests/modem-watchdog.py`) restarts the modem after about 10 minutes without outbound TCP, and at most once every 3 hours. It works from inside, so it needs no tunnel. It reports to ntfy like Gatus does, which may only arrive once the line is back.
+
+- Its log: `kubectl -n monitoring logs deploy/modem-watchdog`. It should say `modem login works` at the start.
+- It signs in with the Bitwarden secret `ziggo-modem-password`. Changed the modem's password? Change it there too; it is picked up within about an hour.
+- To turn it off, for example while working on the line, set `replicas: 0` in `modem-watchdog-deployment.yaml`.
+
+Only restart by hand (below) if this didn't.
+
 ## Get in
 
 From outside, use one of these:
