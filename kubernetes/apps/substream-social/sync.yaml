@@ -1,0 +1,110 @@
+# Keeps SubStream users' settings the same on their devices (docs/substream.md, Sync). The whole service is
+# sync/server.mjs, a copy of the app repo's docker/sync/server.mjs, run from a ConfigMap.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: substream-sync
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: substream-sync
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  strategy:
+    type: Recreate
+    rollingUpdate: null
+  replicas: 1
+  selector:
+    matchLabels:
+      app: substream-sync
+  template:
+    metadata:
+      labels:
+        app: substream-sync
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: sync
+          image: node:24-alpine
+          command: ["node", "--disable-warning=ExperimentalWarning", "/app/server.mjs"]
+          env:
+            - name: PORT
+              value: "8080"
+            - name: SYNC_DB
+              value: /data/sync.db
+            # Set by Cloudflare; callers can't fake it through the tunnel.
+            - name: CLIENT_IP_HEADER
+              value: CF-Connecting-IP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - name: http
+              containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: app
+              mountPath: /app
+              readOnly: true
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: app
+          configMap:
+            name: substream-sync-app
+        - name: data
+          persistentVolumeClaim:
+            claimName: substream-sync
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: substream-sync
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  selector:
+    app: substream-sync
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

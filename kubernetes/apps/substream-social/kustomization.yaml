@@ -15,10 +15,14 @@ configMapGenerator:
   - name: substream-test-data-app
     files:
       - test-data/server.mjs
+  - name: substream-sync-app
+    files:
+      - sync/server.mjs
 resources:
   - app.yaml
   - web.yaml
   - externalsecret.yaml
   - test-data.yaml
+  - sync.yaml
   - httproute.yaml
   - backendtrafficpolicy.yaml

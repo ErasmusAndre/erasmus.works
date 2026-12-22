@@ -59,7 +59,7 @@ config:
     [FILTER]
         Name grep
         Match kube.var.log.containers.envoy-*_envoy-gateway-system_envoy-*
-        Exclude log /api/test-data
+        Exclude log /api/(test-data|sync)
 
   outputs: |
     [OUTPUT]

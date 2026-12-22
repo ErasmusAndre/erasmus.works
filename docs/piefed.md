@@ -13,6 +13,7 @@ change. People see the SubStream web app there; PieFed's own website is the back
 | Asks for ActivityPub JSON, or any `POST` | PieFed |
 | `/api`, `/static`, `/.well-known/webfinger`, `/nodeinfo`, `/auth/…`, `/delete_account` and a few more | PieFed |
 | `/api/test-data` | The test data service (`docs/substream.md`) |
+| `/api/sync` | The sync service (`docs/substream.md`) |
 | `/privacy.html`, `/terms.html` and the other static pages | nginx |
 | Everything else, also PieFed's own page addresses (`/u/name`, `/post/1`, `/about`) in a browser | SubStream web app |
 

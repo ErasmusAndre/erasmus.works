@@ -19,7 +19,7 @@ front of our own PieFed server (`docs/piefed.md`). Its tag is bumped by hand: co
 
 Public on purpose: Expo Go can't sign in through Cloudflare Access. That's safe because the image holds only the
 app's own code. The app talks to Fediverse servers straight from the phone, so nothing of a user's passes through
-the homelab but the anonymous test data (below). The route has the landing page's rate limit (300 requests a
+the homelab but the anonymous test data and synced settings (below). The route has the landing page's rate limit (300 requests a
 minute per client) and nginx sends `X-Robots-Tag: noindex`.
 
 external-dns only manages `erasmus.works`, so three things are set by hand in Cloudflare: the tunnel route to
@@ -63,6 +63,19 @@ Test builds (acceptance, previews, local development) send anonymous test data a
 - **No backup**, on purpose: deleted has to mean deleted.
 - **Set up once:** `./linux/bws-secrets.sh create substream-test-data-read-token:hex`. The DNS record and tunnel
   route are the landing page's.
+
+## Sync
+
+Signed-in users' settings, muted words and For you tuning, the same on all their devices (the app's SPEC §6.5), at
+`https://substream.social/api/sync`.
+
+- **Service:** `kubernetes/apps/substream-social/sync/server.mjs`, run like the test data service (`sync.yaml`),
+  with SQLite on a 1Gi volume. It is a copy of `docker/sync/server.mjs` in the app's repo, which has its tests:
+  change it there, then copy it here.
+- **No accounts:** who has a copy's random id can read and change it. 120 requests a minute and 50 new copies a
+  day per client; 50,000 copies in all.
+- **Without addresses:** counted in memory only, and left out of VictoriaLogs like test data's.
+- **No backup**, on purpose: deleted has to mean deleted. If the volume is lost, devices make their copies again.
 
 ## First setup
 
