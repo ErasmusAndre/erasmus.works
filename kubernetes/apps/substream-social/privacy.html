@@ -13,27 +13,48 @@
 <main>
 <header><a href="/"><img src="/logo.png" alt="" width="40" height="40">SubStream</a></header>
 <h1>Privacy policy</h1>
-<p class="updated">Last updated 21 December 2026</p>
+<p class="updated">Last updated 22 December 2026</p>
 
 <p>SubStream is an open-source app (AGPL-3.0) for reading and posting in communities on PieFed, a network of independently run servers.
 It runs on Android and in your browser.
-We run no server that holds your account, your posts or your sign-in.</p>
+We run one of those servers, substream.social.
+If your account is on another one, we don't hold your account, your posts or your sign-in.</p>
 
 <h2>Your account and what you post</h2>
-<p>When you sign up, the app creates your account on a PieFed server: one it picks from a short list (piefed.social, piefed.zip, feddit.online, nord.pub), or one you choose.
+<p>When you sign up, the app creates your account on a PieFed server: one it picks from a short list (our own substream.social, piefed.social, piefed.zip, feddit.online, nord.pub), or one you choose.
 Your username, email address, password, posts, comments, votes, messages, blocks and reports go straight from your phone or browser to that server, over an encrypted connection.
-They never pass through us.
-That server's own privacy policy covers them, and posts in public communities are public and copied to other servers, as on any federated network.</p>
+Unless that server is ours, they never pass through us, and that server's own privacy policy covers them.
+If it is substream.social, we hold them to run your account, and don't sell them or use them for ads.
+On any server, posts in public communities are public and copied to other servers, as on any federated network.</p>
 
 <h2>On your phone or in your browser</h2>
 <p>On Android, your sign-in is kept only in Android's secure keystore.
-Settings, history, muted words and what the app learns about what you like stay on your phone, and are left out of Android's cloud backup.
+Settings, history, muted words and what the app learns about what you like are kept on your phone, and are left out of Android's cloud backup.
+Some of it also syncs through our server when you are signed in (Sync, below).
 Notifications are checked by the app itself, straight with your server: no notification service of ours or Google's is in between.</p>
 <p>In the browser, your sign-in, settings, history, muted words and what the app learns are kept in your browser's storage for our site, so you stay signed in until you sign out.
-Our site serves the app and never sees your sign-in: your browser talks straight to your server.
-Test data, below, is the only thing the app sends us.
+Your browser talks straight to your server, so we don't see your sign-in unless that server is ours.
+Besides that, the app sends us only what syncs and test data, both below.
 Anyone who uses your browser can use your account, so sign out on a shared computer.
 The browser version has no notifications.</p>
+
+<h2>Sync</h2>
+<p>When you are signed in, the app keeps a copy of your settings on our server, so they are the same on all your devices.
+Sync is on from the start; you can turn it off in Settings → Account → Sync settings.
+The copy holds:</p>
+<ul>
+  <li>your settings, such as light or dark, gestures and whether NSFW posts show;</li>
+  <li>your muted words;</li>
+  <li>For you's sliders, the interests you picked, and what it learned: the topics, communities, servers, words, sites, authors and kinds of post you like or don't.</li>
+</ul>
+<p>It doesn't hold your username, email address, password, sign-in or server, nor your history, searches, drafts or posts.
+It is stored under a random id, which the app keeps as a private note on your own account on your server.
+That server's admins could find the id there, and with it read the copy.</p>
+<p>The copy is sent over an encrypted connection, but isn't encrypted on our server, so we could read it.
+We use it only to sync your devices, and never sell or share it.
+Our sync server keeps no IP addresses.
+Turning sync off turns it off on all your devices and deletes the copy; each device keeps its own settings.
+A copy no device has used for 400 days is deleted.</p>
 
 <h2>Test data</h2>
 <p>To find faults and see how the For you feed does, the app can send us anonymous <strong>test data</strong>.
@@ -46,6 +67,7 @@ It holds:</p>
   <li>a random id made on your phone, tied to nothing else, so reports from one phone can be followed over time.</li>
 </ul>
 <p>It never holds your account, sign-in, password, email address, anything you wrote, which posts you saw or opened, or your muted words.
+It isn't tied to your synced copy.
 Turning it off stops sending and drops the random id.
 <strong>Report a problem</strong> in Settings → Testing also sends what you type there, with the latest errors.</p>
 <p>Test data goes only to our own server, over an encrypted connection, and is never sold or shared.
@@ -59,7 +81,7 @@ The server keeps no IP addresses and deletes everything after 30 days.</p>
 See also our <a href="/child-safety.html">child safety standards</a>.</p>
 
 <h2>Contact</h2>
-<p>Questions, or to have test data removed sooner: <a href="mailto:inbox@substream.social">inbox@substream.social</a>.
+<p>Questions, or to have test data or a synced copy removed: <a href="mailto:inbox@substream.social">inbox@substream.social</a>.
 To delete your account, see <a href="/delete-account.html">Delete your account</a>.
 If this policy changes, the date at the top changes with it.
 See also our <a href="/terms.html">terms of use</a>.</p>

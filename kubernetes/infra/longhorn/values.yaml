@@ -2,6 +2,9 @@ defaultSettings:
   concurrentAutomaticEngineUpgradePerNodeLimit: 1
   defaultDataPath: /var/lib/longhorn
   defaultReplicaCount: 2
+  # Volumes use far less than their size (about 100GB of 340GB in Dec 2026), so let the sizes add up to 1.5x
+  # the room Longhorn has. It still needs 25% of a disk free before it places anything there.
+  storageOverProvisioningPercentage: 150
   storageReservedPercentageForDefaultDisk: 30
 csi:
   attacherReplicaCount: 1
