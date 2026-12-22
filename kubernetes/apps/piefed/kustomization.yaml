@@ -1,11 +1,16 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: app-piefed
+configMapGenerator:
+  - name: piefed-follow
+    files:
+      - follow.py
 resources:
   - externalsecrets.yaml
   - postgres.yaml
   - redis.yaml
   - app.yaml
+  - follow.yaml
   - volsync.yaml
   - httproute.yaml
   - networkpolicy.yaml

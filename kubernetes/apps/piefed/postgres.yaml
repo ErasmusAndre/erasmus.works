@@ -13,7 +13,7 @@ spec:
   monitoring:
     enablePodMonitor: true
   storage:
-    size: 20Gi
+    size: 60Gi
     storageClass: longhorn
   backup:
     barmanObjectStore:

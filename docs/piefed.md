@@ -46,6 +46,18 @@ The rules are in both apps' `httproute.yaml`. Signing in on one hostname doesn't
 5. Try the build on `acc.substream.social`, then merge the app's `acceptance` into `main`. Every new version goes live this way. Both sites
    use the same PieFed server, so what you post while testing is real.
 
+## What it follows
+
+It copies piefed.zip, so nobody has to choose:
+
+- **Communities:** every day at 06:15 the CronJob `piefed-follow` (`follow.py`) follows up to 100 more of the communities
+  piefed.zip's people follow, most active first: no NSFW, and only with 10 or more active people a week. That was about
+  1,380 on 2026-12-22. The numbers are in `follow.yaml`. It never unfollows. PieFed also fetches some recent posts of each one.
+- **Blocked servers:** PieFed's nightly maintenance copies piefed.zip's list ("Auto-defederate" on `/admin/federation`), on top of
+  our own.
+- **Off:** set `suspend: true` in `follow.yaml`. Follows go out from the admin account (user 1): don't delete it.
+- **Did it run:** `kubectl --kubeconfig talos/kubeconfig -n app-piefed logs -l app=piefed-follow`.
+
 ## Day to day
 
 - **Updates:** Renovate bumps the image, in both containers together. PieFed migrates its database at start. Big

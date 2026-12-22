@@ -6,8 +6,12 @@ metadata:
   name: piefed
 spec:
   podSelector:
-    matchLabels:
-      app: piefed
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - piefed
+          - piefed-follow
   policyTypes:
     - Ingress
     - Egress

@@ -30,7 +30,7 @@ data:
   CELERY_BROKER_URL: redis://piefed-redis.app-piefed.svc.cluster.local:6379/1
   RESULT_BACKEND: redis://piefed-redis.app-piefed.svc.cluster.local:6379/1
   GUNICORN_WORKERS: "2"
-  CELERY_CONCURRENCY: "2"
+  CELERY_CONCURRENCY: "4"
   MAIL_SERVER: mail-eu.smtp2go.com
   MAIL_PORT: "587"
   MAIL_USE_TLS: "1"
