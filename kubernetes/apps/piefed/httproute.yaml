@@ -105,6 +105,10 @@ spec:
         - path:
             type: PathPrefix
             value: /delete_account
+        # SubStream opens it to report a person: PieFed's API can't.
+        - path:
+            type: RegularExpression
+            value: /u/[^/]+/report
         - path:
             type: PathPrefix
             value: /user/email_notifs
