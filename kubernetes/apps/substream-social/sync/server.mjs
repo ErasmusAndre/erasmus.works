@@ -14,7 +14,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
-import { pathToFileURL } from 'node:url';
 
 const DAY_MS = 24 * 60 * 60_000;
 const MINUTE_MS = 60_000;
@@ -175,7 +174,8 @@ export function createSyncServer(options = {}) {
   return server;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// Not by comparing paths: Kubernetes mounts the file through a symlink.
+if (import.meta.main) {
   const { PORT = '8081', SYNC_DB = 'sync.db', CLIENT_IP_HEADER = '' } = process.env;
   const server = createSyncServer({ file: SYNC_DB, ipHeader: CLIENT_IP_HEADER });
   server.listen(Number(PORT), () => console.log(`Sync server on port ${server.address().port}`));
