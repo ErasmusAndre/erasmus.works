@@ -1,6 +1,6 @@
 /**
  * The sync server (SPEC §6.5; docs/deploy.md, Sync): keeps one copy of a
- * user's settings per id. No dependencies and no accounts: who knows an id (32 random bytes, made
+ * user's settings per id. No dependencies and no accounts: who knows an id (16 random bytes, made
  * here) may read, replace and delete its copy. Logs nothing about requests.
  *
  *   node docker/sync/server.mjs
@@ -112,10 +112,10 @@ export function createSyncServer(options = {}) {
     if (req.method === 'POST') {
       const { body, refused } = await readCopy(req);
       if (refused) return refused;
-      const made = randomBytes(32).toString('base64url');
+      const made = randomBytes(16).toString('base64url');
       return add(ip, made, body.data) ?? [200, { id: made }];
     }
-    const token = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.headers.authorization ?? '')?.[1];
+    const token = /^Bearer ([A-Za-z0-9_-]{22})$/.exec(req.headers.authorization ?? '')?.[1];
     if (!token) return [401, { error: 'no id' }];
     const id = hash(token);
 
