@@ -1,6 +1,6 @@
 /**
  * The sync server (SPEC §6.5; docs/deploy.md, Sync): keeps one copy of a
- * user's settings per id. No dependencies and no accounts: who knows an id (16 random bytes, made
+ * what a user syncs per id. No dependencies and no accounts: who knows an id (16 random bytes, made
  * here) may read, replace and delete its copy. Logs nothing about requests.
  *
  *   node docker/sync/server.mjs
@@ -20,8 +20,8 @@ const MINUTE_MS = 60_000;
 
 export const DEFAULTS = {
   file: 'sync.db',
-  /** Bytes of one request: a taste profile is some tens of KB. */
-  maxBytes: 512 * 1024,
+  /** Bytes of one request: a taste profile, History and the drafts are some tens of KB each. */
+  maxBytes: 1024 * 1024,
   /** Copies in all, so nobody fills the disk. */
   maxCopies: 50_000,
   /** A copy no device asked for in this long is deleted. */
