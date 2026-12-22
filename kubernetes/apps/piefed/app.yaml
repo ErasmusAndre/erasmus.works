@@ -1,5 +1,7 @@
-# PieFed, the server behind substream.social (docs/piefed.md). Web and Celery share one pod: both
-# write to the same ReadWriteOnce media volume, which two pods on different nodes couldn't.
+# PieFed, the server behind substream.social (docs/piefed.md). Web and Celery share one pod.
+#
+# Where the pictures were before the NAS (pv-media-nfs.yaml). Remove it, with the `copy-media` init
+# container and the `old-data` volume, once they show from the NAS.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -79,6 +81,25 @@ spec:
             - sh
             - -c
             - until nc -z piefed-redis.app-piefed.svc.cluster.local 6379; do sleep 2; done
+        # Once: the pictures from before the NAS.
+        - name: copy-media
+          image: busybox:1.38
+          command:
+            - sh
+            - -ec
+            - |
+              [ -e /media/.copied ] && exit 0
+              for dir in /old/*/; do
+                case "$dir" in */lost+found/) continue ;; esac
+                cp -r "$dir" /media/
+              done
+              touch /media/.copied
+          volumeMounts:
+            - name: old-data
+              mountPath: /old
+              readOnly: true
+            - name: data
+              mountPath: /media
       containers:
         # Migrates the database at start, then serves the web UI and API.
         - name: web
@@ -162,6 +183,9 @@ spec:
           volumeMounts: *volumeMounts
       volumes:
         - name: data
+          persistentVolumeClaim:
+            claimName: piefed-media
+        - name: old-data
           persistentVolumeClaim:
             claimName: piefed-data
         - name: tmp

@@ -52,7 +52,10 @@ It copies piefed.zip, so nobody has to choose:
 
 - **Communities:** every day at 06:15 the CronJob `piefed-follow` (`follow.py`) follows up to 100 more of the communities
   piefed.zip's people follow, most active first: no NSFW, and only with 10 or more active people a week. That was about
-  1,380 on 2026-12-22. The numbers are in `follow.yaml`. It never unfollows. PieFed also fetches some recent posts of each one.
+  1,380 on 2026-12-22. The numbers are in `follow.yaml`. PieFed also fetches some recent posts of each one.
+- **Unfollowing:** it leaves a community that none of piefed.zip's people follow any more, or that turned NSFW, after three days in
+  a row, and at once when its server is blocked. What only our admin account follows stays, and so does what our own users follow.
+  Posts already here stay.
 - **Blocked servers:** PieFed's nightly maintenance copies piefed.zip's list ("Auto-defederate" on `/admin/federation`), on top of
   our own.
 - **Off:** set `suspend: true` in `follow.yaml`. Follows go out from the admin account (user 1): don't delete it.
@@ -65,5 +68,7 @@ It copies piefed.zip, so nobody has to choose:
 - **Logs:** `kubectl --kubeconfig talos/kubeconfig -n app-piefed logs deploy/piefed -c web` (or `-c celery`).
 - **Email** comes from `no-reply@erasmus.works` until `substream.social` is a verified sender in SMTP2GO (`MAIL_FROM`).
 - **Network:** PieFed can reach the internet on 80, 443 and 587 and nothing on the LAN (`networkpolicy.yaml`).
-- **Backups:** Postgres 04:30 (14 days), media 04:35. Upstream expects about 40 GB in the long run, from the
+- **Pictures** are on the NAS: dataset `/mnt/tank/piefed`, 1 TB quota, shared over NFS to the cluster's nodes only
+  (`pv-media-nfs.yaml`). Cloudflare caches them for a year. The database stays on Longhorn: every page reads it.
+- **Backups:** Postgres 04:30 (14 days), media 04:35 (also on the NAS, so it guards against deletes, not against losing the NAS). Upstream expects about 40 GB in the long run, from the
   communities people follow.

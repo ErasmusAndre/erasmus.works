@@ -36,7 +36,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "3"
 spec:
-  sourcePVC: piefed-data
+  sourcePVC: piefed-media
   trigger:
     schedule: "35 4 * * *" # Every day at 4:35 AM
   restic:

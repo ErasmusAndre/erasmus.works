@@ -1,4 +1,4 @@
-# Every day, follows more of the communities piefed.zip's people follow (docs/piefed.md).
+# Every day, follows and unfollows communities as piefed.zip's people do (docs/piefed.md).
 apiVersion: batch/v1
 kind: CronJob
 metadata:

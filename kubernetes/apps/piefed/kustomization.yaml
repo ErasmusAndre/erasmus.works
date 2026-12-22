@@ -9,6 +9,7 @@ resources:
   - externalsecrets.yaml
   - postgres.yaml
   - redis.yaml
+  - pv-media-nfs.yaml
   - app.yaml
   - follow.yaml
   - volsync.yaml
