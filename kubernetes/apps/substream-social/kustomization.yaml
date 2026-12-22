@@ -6,6 +6,7 @@ configMapGenerator:
     files:
       - index.html
       - privacy.html
+      - terms.html
       - delete-account.html
       - child-safety.html
       - page.css
