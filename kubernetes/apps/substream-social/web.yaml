@@ -1,0 +1,66 @@
+# The SubStream web app on substream.social, talking to PieFed on the same host (kubernetes/apps/piefed).
+# Same image as acceptance (kubernetes/apps/substream), but the tag is bumped by hand: a push to the app's
+# acceptance branch doesn't change the live site.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: substream-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: substream-web
+  template:
+    metadata:
+      labels:
+        app: substream-web
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: nginx
+          image: ghcr.io/erasmusandre/substream-web:sha-0664b09
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          ports:
+            - name: http
+              containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: substream-web
+spec:
+  selector:
+    app: substream-web
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

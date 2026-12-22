@@ -68,6 +68,13 @@ spec:
         key: gitlab-runner-cache-secret-access-key
         metadataPolicy: None
         nullBytePolicy: Ignore
+    - secretKey: piefed-cnpg-backup-secret-access-key
+      remoteRef:
+        conversionStrategy: Default
+        decodingStrategy: None
+        key: piefed-cnpg-backup-secret-access-key
+        metadataPolicy: None
+        nullBytePolicy: Ignore
 ---
 apiVersion: batch/v1
 kind: Job

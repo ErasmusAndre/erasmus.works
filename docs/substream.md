@@ -3,7 +3,10 @@
 `https://acc.substream.social` runs the `acceptance` branch of `gitlab.erasmus.works/erasmusworks/substream`:
 the web app in a browser, and the same build in Expo Go on a phone (`exps://acc.substream.social`,
 "Enter URL manually"). The app's own `docs/deploy.md` (Expo Go) explains how one image does both.
-There is no production yet.
+
+The live site is `https://substream.social`: the same image, run by `kubernetes/apps/substream-social/web.yaml`, in
+front of our own PieFed server (`docs/piefed.md`). Its tag is bumped by hand: copy the one from
+`kubernetes/apps/substream/app.yaml` once acceptance looks good.
 
 ## How it works
 

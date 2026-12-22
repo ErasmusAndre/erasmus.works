@@ -17,9 +17,10 @@ Short reference for what is deployed in this repo.
 | `nextcloud` | Helm based | CNPG | VolSync | CNPG | Yes | Yes |  |
 | `nta-collector` | Plain manifests | N/A | None | N/A | No | No | Dublin bus GTFS-R collector; public image from a friend's repo (`ghcr.io/riansmuts/nta-collector`); raw data on NAS, no backup by design |
 | `ntfy` | Plain manifests | SQLite | VolSync | N/A | No | No | Push notifications; built-in auth, deny-all by default |
+| `piefed` | Plain manifests | CNPG | VolSync | CNPG | No | No | Fediverse server behind `substream.social`; its own website is `piefed.substream.social`; community image (`ghcr.io/dockur/piefed`); DNS and tunnel route set by hand in Cloudflare; see `docs/piefed.md` |
 | `roocourt` | Plain manifests | N/A | N/A | N/A | N/A | N/A | `roocourt.com`: just the Kangaroo Court logo, linking to `play.roocourt.com`; roocourt.com DNS and tunnel routes are set by hand in Cloudflare, not by external-dns |
 | `substream` | Plain manifests | N/A | N/A | N/A | No | No | SubStream acceptance at `acc.substream.social`: static nginx image (web app + Expo Go bundle), public on purpose; DNS, tunnel route and Access app set by hand in Cloudflare; private GHCR image; see `docs/substream.md` |
-| `substream-social` | Plain manifests | Bundled | None | None | No | No | `substream.social`: SubStream "coming soon" page, and the test data service at `/api/test-data` (SQLite, 30 days, no backup by design; see `docs/substream.md`); substream.social DNS and tunnel routes are set by hand in Cloudflare, not by external-dns |
+| `substream-social` | Plain manifests | Bundled | None | None | No | No | `substream.social`: the live SubStream web app (PieFed takes its own paths on this host, see `docs/piefed.md`), the privacy and terms pages, and the test data service at `/api/test-data` (SQLite, 30 days, no backup by design; see `docs/substream.md`); substream.social DNS and tunnel routes are set by hand in Cloudflare, not by external-dns |
 
 ## Infra
 

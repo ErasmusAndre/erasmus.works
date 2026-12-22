@@ -1,0 +1,182 @@
+# PieFed, the server behind substream.social (docs/piefed.md). Web and Celery share one pod: both
+# write to the same ReadWriteOnce media volume, which two pods on different nodes couldn't.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: piefed-data
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: piefed-env
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+data:
+  # Part of every account, community and post address on other servers: never change it.
+  SERVER_NAME: substream.social
+  # The API SubStream uses.
+  ENABLE_ALPHA_API: "true"
+  CACHE_TYPE: RedisCache
+  CACHE_REDIS_URL: redis://piefed-redis.app-piefed.svc.cluster.local:6379/0
+  CELERY_BROKER_URL: redis://piefed-redis.app-piefed.svc.cluster.local:6379/1
+  RESULT_BACKEND: redis://piefed-redis.app-piefed.svc.cluster.local:6379/1
+  GUNICORN_WORKERS: "2"
+  CELERY_CONCURRENCY: "2"
+  MAIL_SERVER: mail-eu.smtp2go.com
+  MAIL_PORT: "587"
+  MAIL_USE_TLS: "1"
+  MAIL_USERNAME: erasmus.works
+  # Change to substream.social once that domain is a verified sender in SMTP2GO.
+  MAIL_FROM: no-reply@erasmus.works
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: piefed
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  strategy:
+    type: Recreate
+    rollingUpdate: null
+  replicas: 1
+  selector:
+    matchLabels:
+      app: piefed
+  template:
+    metadata:
+      labels:
+        app: piefed
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: wait-for-postgres
+          image: busybox:1.38
+          command:
+            - sh
+            - -c
+            - until nc -z piefed-postgres-rw.app-piefed.svc.cluster.local 5432; do sleep 2; done
+        - name: wait-for-redis
+          image: busybox:1.38
+          command:
+            - sh
+            - -c
+            - until nc -z piefed-redis.app-piefed.svc.cluster.local 6379; do sleep 2; done
+      containers:
+        # Migrates the database at start, then serves the web UI and API.
+        - name: web
+          image: ghcr.io/dockur/piefed:1.9.8
+          securityContext: &containerSecurity
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          envFrom: &envFrom
+            - configMapRef:
+                name: piefed-env
+          env:
+            - name: SECRET_KEY
+              valueFrom: &secretKey
+                secretKeyRef:
+                  name: piefed-app-secrets
+                  key: secret-key
+            - name: DATABASE_URL
+              valueFrom: &databaseUrl
+                secretKeyRef:
+                  name: piefed-app-secrets
+                  key: database-url
+            - name: MAIL_PASSWORD
+              valueFrom: &mailPassword
+                secretKeyRef:
+                  name: piefed-app-secrets
+                  key: smtp-password
+            # Runs PieFed's own cron jobs (retries, maintenance, email) in this container.
+            - name: CRON
+              value: "true"
+          ports:
+            - name: http
+              containerPort: 5000
+          # Up to 10 minutes for migrations. TCP, because /health needs the database set up
+          # (flask init-db): until then the pod has to stay up, but not ready.
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+          volumeMounts: &volumeMounts
+            - name: data
+              mountPath: /app/app/static/media
+            - name: tmp
+              mountPath: /app/app/static/tmp
+        # Federation and other background work.
+        - name: celery
+          image: ghcr.io/dockur/piefed:1.9.8
+          command:
+            - /usr/bin/tini
+            - --
+            - ./entrypoint_celery.sh
+          securityContext: *containerSecurity
+          envFrom: *envFrom
+          env:
+            - name: SECRET_KEY
+              valueFrom: *secretKey
+            - name: DATABASE_URL
+              valueFrom: *databaseUrl
+            - name: MAIL_PASSWORD
+              valueFrom: *mailPassword
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+          volumeMounts: *volumeMounts
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: piefed-data
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: piefed
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  selector:
+    app: piefed
+  ports:
+    - name: http
+      port: 5000
+      targetPort: http

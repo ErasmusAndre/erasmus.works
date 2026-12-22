@@ -13,10 +13,44 @@ spec:
   hostnames:
     - substream.social
   rules:
+    # The SubStream web app. PieFed takes its own paths on this host with a route of its own
+    # (kubernetes/apps/piefed/httproute.yaml); /auth itself is the app's sign-in page, among those.
     - matches:
         - path:
             type: PathPrefix
             value: /
+        - path:
+            type: Exact
+            value: /auth
+      backendRefs:
+        - name: substream-web
+          group: ""
+          kind: Service
+          port: 8080
+          weight: 1
+    # The static pages: the privacy policy, the terms and what Google Play links to.
+    - matches:
+        - path:
+            type: Exact
+            value: /privacy.html
+        - path:
+            type: Exact
+            value: /terms.html
+        - path:
+            type: Exact
+            value: /delete-account.html
+        - path:
+            type: Exact
+            value: /child-safety.html
+        - path:
+            type: Exact
+            value: /page.css
+        - path:
+            type: Exact
+            value: /logo.png
+        - path:
+            type: Exact
+            value: /favicon.png
       backendRefs:
         - name: substream-social
           group: ""

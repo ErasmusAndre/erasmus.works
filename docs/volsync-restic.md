@@ -27,6 +27,7 @@ app-gitlab/volsync-repository
 app-media/volsync-repository
 app-nextcloud/volsync-repository
 app-ntfy/volsync-repository
+app-piefed/volsync-repository
 500Gi each
 ```
 
@@ -46,6 +47,8 @@ Backup schedule:
 04:10  gitlab-postgres CNPG backup
 04:15  gitlab-config VolSync
 04:20  gitlab-data VolSync
+04:30  piefed-postgres CNPG backup
+04:35  piefed-data VolSync
 ```
 
 The backups are grouped by app where needed, while still staggering apps to

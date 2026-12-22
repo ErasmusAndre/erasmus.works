@@ -54,5 +54,11 @@
     "keyName": "gitlab-runner-cache",
     "secret": "gitlab-runner-cache-secret-access-key",
     "expireDays": 14
+  },
+  {
+    "bucket": "cnpg-piefed",
+    "keyId": "GK7047ce91e49ab2ca3ef49ae9",
+    "keyName": "piefed-cnpg",
+    "secret": "piefed-cnpg-backup-secret-access-key"
   }
 ]

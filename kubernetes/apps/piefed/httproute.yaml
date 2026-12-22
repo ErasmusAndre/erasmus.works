@@ -1,0 +1,122 @@
+# PieFed's own website: the backup front end, and where the admin pages live.
+# external-dns only manages erasmus.works: the substream.social records and tunnel routes are set by
+# hand in Cloudflare (Zero Trust → Tunnels → homelab).
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: piefed
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  parentRefs:
+    - name: homelab
+      namespace: envoy-gateway-system
+      group: gateway.networking.k8s.io
+      kind: Gateway
+  hostnames:
+    - piefed.substream.social
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      # Envoy's default of 15 seconds is short for looking something up on another server.
+      timeouts:
+        request: 60s
+      backendRefs:
+        - name: piefed
+          group: ""
+          kind: Service
+          port: 5000
+          weight: 1
+---
+# PieFed's part of substream.social, next to the SubStream web app, which gets everything not matched
+# here (kubernetes/apps/substream-social/httproute.yaml). Nothing redirects to PieFed's own website, which
+# is only a backup. docs/piefed.md has the overview.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: piefed-substream-social
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  parentRefs:
+    - name: homelab
+      namespace: envoy-gateway-system
+      group: gateway.networking.k8s.io
+      kind: Gateway
+  hostnames:
+    - substream.social
+  rules:
+    # Other servers: they ask for ActivityPub JSON or post to an inbox, on the same addresses that
+    # people open in a browser, where SubStream answers.
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+          headers:
+            - name: Accept
+              type: RegularExpression
+              value: .*application/(activity|ld)\+json.*
+        - path:
+            type: PathPrefix
+            value: /
+          method: POST
+      timeouts:
+        request: 60s
+      backendRefs: &piefed
+        - name: piefed
+          group: ""
+          kind: Service
+          port: 5000
+          weight: 1
+    # The API, media, server discovery, and the account pages that SubStream and PieFed's emails link to.
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api
+        - path:
+            type: PathPrefix
+            value: /static
+        - path:
+            type: PathPrefix
+            value: /bootstrap/static
+        - path:
+            type: PathPrefix
+            value: /.well-known/webfinger
+        - path:
+            type: PathPrefix
+            value: /.well-known/nodeinfo
+        - path:
+            type: PathPrefix
+            value: /.well-known/host-meta
+        - path:
+            type: PathPrefix
+            value: /nodeinfo
+        - path:
+            type: PathPrefix
+            value: /actor
+        - path:
+            type: PathPrefix
+            value: /activities
+        - path:
+            type: PathPrefix
+            value: /auth
+        - path:
+            type: PathPrefix
+            value: /delete_account
+        - path:
+            type: PathPrefix
+            value: /user/email_notifs
+        - path:
+            type: PathPrefix
+            value: /user/newsletter
+        - path:
+            type: Exact
+            value: /robots.txt
+        - path:
+            type: Exact
+            value: /rsl.xml
+      timeouts:
+        request: 60s
+      backendRefs: *piefed

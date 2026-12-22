@@ -1,0 +1,8 @@
+# Remove unused images once the disk is 70% full, down to 60%, instead of the kubelet default of 85%
+# down to 80%. Longhorn shares the disk and puts no new replicas on a node with under 25% free, so
+# with the default old images block it first (talos-siw-gdf had about 197GB of images).
+machine:
+  kubelet:
+    extraConfig:
+      imageGCHighThresholdPercent: 70
+      imageGCLowThresholdPercent: 60

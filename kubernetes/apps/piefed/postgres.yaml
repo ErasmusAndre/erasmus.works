@@ -1,0 +1,55 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: piefed-postgres
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  instances: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  monitoring:
+    enablePodMonitor: true
+  storage:
+    size: 20Gi
+    storageClass: longhorn
+  backup:
+    barmanObjectStore:
+      destinationPath: s3://cnpg-piefed
+      endpointURL: http://garage.garage.svc.cluster.local:3900
+      # Not piefed-postgres: CNPG refuses a folder that has backups in it, and an earlier try at
+      # PieFed (April 2026) may have left some.
+      serverName: substream-social
+      s3Credentials:
+        accessKeyId:
+          name: piefed-postgres-backup-s3
+          key: ACCESS_KEY_ID
+        secretAccessKey:
+          name: piefed-postgres-backup-s3
+          key: ACCESS_SECRET_KEY
+      wal:
+        compression: gzip
+    # Shorter than the other apps: federation writes a lot of WAL, and Garage holds 100G in all.
+    retentionPolicy: "14d"
+  # First deploy starts empty. To rebuild from backups, switch to `recovery` like docmost.
+  bootstrap:
+    initdb:
+      database: piefed
+      owner: piefed
+      secret:
+        name: piefed-postgres-auth
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: piefed-postgres-backup
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  schedule: "0 30 4 * * *" # every day at 4:30am
+  immediate: true
+  backupOwnerReference: cluster
+  cluster:
+    name: piefed-postgres

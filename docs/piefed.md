@@ -1,0 +1,56 @@
+# PieFed (substream.social)
+
+Our own Fediverse server. `substream.social` is its name on other servers (`@name@substream.social`), which can never
+change. People see the SubStream web app there; PieFed's own website is the backup, at `piefed.substream.social`.
+
+- `kubernetes/apps/piefed`: PieFed (web and Celery in one pod), Postgres, Redis, backups, routes.
+- `kubernetes/apps/substream-social`: the web app (`web.yaml`) and the static pages.
+
+## Who answers what on substream.social
+
+| Request | Goes to |
+| --- | --- |
+| Asks for ActivityPub JSON, or any `POST` | PieFed |
+| `/api`, `/static`, `/.well-known/webfinger`, `/nodeinfo`, `/auth/…`, `/delete_account` and a few more | PieFed |
+| `/api/test-data` | The test data service (`docs/substream.md`) |
+| `/privacy.html`, `/terms.html` and the other static pages | nginx |
+| Everything else, also PieFed's own page addresses (`/u/name`, `/post/1`, `/about`) in a browser | SubStream web app |
+
+Nothing redirects to `piefed.substream.social`: it's a backup, and where the admin pages are. SubStream opens PieFed's
+addresses itself, but only in an image built with `EXPO_PUBLIC_OWN_INSTANCE=substream.social` (newer than `sha-4c09f34`). Without
+it, `/u/name` and `/about` have no page and `/post/1` opens a post of piefed.social.
+
+The rules are in both apps' `httproute.yaml`. Signing in on one hostname doesn't sign you in on the other.
+
+## First setup
+
+1. Cloudflare, by hand (external-dns only manages `erasmus.works`; done 2026-12-22): a tunnel route and DNS record for
+   `piefed.substream.social`, to the same Envoy service as `substream.social`. No Access app on either: other servers
+   and the app have to get in. Keep Bot Fight Mode off for the domain: it would block other servers, and the free plan
+   can't make exceptions to it.
+2. Push. The pod runs but stays unready, and PieFed's paths answer 503, until the database is set up. Once, and only
+   ever on an empty server, because **it drops every table**:
+
+   ```bash
+   kubectl --kubeconfig talos/kubeconfig -n app-piefed exec -it deploy/piefed -c web -- \
+     env FLASK_APP=pyfedi.py flask init-db
+   ```
+
+   It asks for the admin's name, email address and password.
+3. Sign in at `https://piefed.substream.social/admin`. The server starts **private**, with registration **closed**.
+   Turn private off before SubStream can read it signed out, and choose who may sign up.
+4. In the SubStream repo, `substream.social` has to be in `src/domain/vettedInstances.ts`. The build already names it as
+   our server (`Dockerfile`). New accounts go to our server once it's in that list, public and open for registration;
+   until then to the other servers.
+5. Try the build on `acc.substream.social`, then put its tag in `web.yaml`. Every new version goes live this way. Both sites
+   use the same PieFed server, so what you post while testing is real.
+
+## Day to day
+
+- **Updates:** Renovate bumps the image, in both containers together. PieFed migrates its database at start. Big
+  versions can need extra steps: check https://piefed.social/c/piefed_meta first.
+- **Logs:** `kubectl --kubeconfig talos/kubeconfig -n app-piefed logs deploy/piefed -c web` (or `-c celery`).
+- **Email** comes from `no-reply@erasmus.works` until `substream.social` is a verified sender in SMTP2GO (`MAIL_FROM`).
+- **Network:** PieFed can reach the internet on 80, 443 and 587 and nothing on the LAN (`networkpolicy.yaml`).
+- **Backups:** Postgres 04:30 (14 days), media 04:35. Upstream expects about 40 GB in the long run, from the
+  communities people follow.

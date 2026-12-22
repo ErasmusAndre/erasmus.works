@@ -16,3 +16,5 @@ resources:
   - nfs-backup-pvc-app-nextcloud.yaml
   - nfs-backup-pv-app-ntfy.yaml
   - nfs-backup-pvc-app-ntfy.yaml
+  - nfs-backup-pv-app-piefed.yaml
+  - nfs-backup-pvc-app-piefed.yaml

@@ -17,6 +17,7 @@ configMapGenerator:
       - test-data/server.mjs
 resources:
   - app.yaml
+  - web.yaml
   - externalsecret.yaml
   - test-data.yaml
   - httproute.yaml

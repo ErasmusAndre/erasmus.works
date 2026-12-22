@@ -20,6 +20,7 @@ resources:
   - nextcloud/application.yaml
   - nta-collector/application.yaml
   - ntfy/application.yaml
+  - piefed/application.yaml
   - roocourt/application.yaml
   - substream/application.yaml
   - substream-preview/applicationset.yaml

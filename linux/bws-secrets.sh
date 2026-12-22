@@ -7,6 +7,9 @@
 #   ./linux/bws-secrets.sh create roocourt-auth-secret:base64 kudos-postgres-password:hex ghcr-pull-token:prompt
 #       Create each secret that doesn't exist yet. Existing secrets are never changed.
 #
+#   ./linux/bws-secrets.sh update ghcr-pull-token
+#       Ask for a new value (hidden input) for one secret that already exists, e.g. a renewed token.
+#
 # Types:
 #   hex      32 random bytes as hex (64 chars). Passwords, Garage secret keys.
 #   base64   32 random bytes as base64. Session/signing secrets.
@@ -105,9 +108,22 @@ cmd_create() {
   done
 }
 
+cmd_update() {
+  [ $# -eq 1 ] || usage 1
+  local id value
+  id="$(bws secret list "$PROJECT_ID" --output json --color no | jq -r --arg key "$1" '.[] | select(.key == $key) | .id')"
+  [ -n "$id" ] || die "no secret named $1"
+  [ "$(wc -l <<<"$id")" -eq 1 ] || die "more than one secret is named $1"
+  read -rsp "  new value for $1: " value </dev/tty; echo
+  [ -n "$value" ] || die "empty value for $1"
+  bws secret edit "$id" --value "$value" --output none --color no
+  printf '  \033[1;32mupdated\033[0m %s\n' "$1"
+}
+
 case "${1:-}" in
   missing) shift; preflight; cmd_missing "$@" ;;
   create) shift; preflight; cmd_create "$@" ;;
+  update) shift; preflight; cmd_update "$@" ;;
   -h | --help | help) usage ;;
   *) usage 1 ;;
 esac
