@@ -30,31 +30,36 @@ On any server, posts in public communities are public and copied to other server
 
 <h2>On your phone or in your browser</h2>
 <p>On Android, your sign-in is kept only in Android's secure keystore.
-Settings, history, muted words and what the app learns about what you like are kept on your phone, and are left out of Android's cloud backup.
+Settings, history, searches, drafts, muted words and what the app learns about what you like are kept on your phone, and are left out of Android's cloud backup.
 Some of it also syncs through our server when you are signed in (Sync, below).
 Notifications are checked by the app itself, straight with your server: no notification service of ours or Google's is in between.</p>
-<p>In the browser, your sign-in, settings, history, muted words and what the app learns are kept in your browser's storage for our site, so you stay signed in until you sign out.
+<p>In the browser, your sign-in, settings, history, searches, drafts, muted words and what the app learns are kept in your browser's storage for our site, so you stay signed in until you sign out.
 Your browser talks straight to your server, so we don't see your sign-in unless that server is ours.
 Besides that, the app sends us only what syncs and test data, both below.
 Anyone who uses your browser can use your account, so sign out on a shared computer.
 The browser version has no notifications.</p>
 
 <h2>Sync</h2>
-<p>When you are signed in, the app keeps a copy of your settings on our server, so they are the same on all your devices.
+<p>When you are signed in, the app keeps a copy of your settings and of what you did lately in the app on our server, so you can switch between your devices.
 Sync is on from the start; you can turn it off in Settings → Account → Sync settings.
 The copy holds:</p>
 <ul>
-  <li>your settings, such as light or dark, gestures and whether NSFW posts show;</li>
+  <li>your settings, such as light or dark, gestures, whether NSFW posts show and which notifications you want;</li>
   <li>your muted words;</li>
-  <li>For you's sliders, the interests you picked, and what it learned: the topics, communities, servers, words, sites, authors and kinds of post you like or don't.</li>
+  <li>For you's sliders, the interests you picked, and what it learned: the topics, communities, servers, words, sites, authors and kinds of post you like or don't, and which posts you have seen in it;</li>
+  <li>your history (the last 200 posts you opened, with their titles and when), your recent searches and the communities you visited lately;</li>
+  <li>your drafts: posts and comments you saved but haven't sent, with the post and comment they answer.</li>
 </ul>
-<p>It doesn't hold your username, email address, password, sign-in or server, nor your history, searches, drafts or posts.
+<p>It never holds your email address, password or sign-in, and we don't store your username or server with it.
+What is in it can still point to you: your history and drafts name the server you opened a post on, and a draft can hold a comment of your own that you were answering.
 It is stored under a random id, which the app keeps as a private note on your own account on your server.
-That server's admins could find the id there, and with it read the copy.</p>
+That server's admins could find the id there, and with it read the copy.
+If your account is on substream.social, that is us.</p>
 <p>The copy is sent over an encrypted connection, but isn't encrypted on our server, so we could read it.
 We use it only to sync your devices, and never sell or share it.
 Our sync server keeps no IP addresses.
-Turning sync off turns it off on all your devices and deletes the copy; each device keeps its own settings.
+Turning sync off turns it off on all your devices and deletes the copy; each device keeps what it has.
+Clearing your history or searches, or discarding a draft, takes it out of the copy at the next sync.
 A copy no device has used for 400 days is deleted.</p>
 
 <h2>Test data</h2>
