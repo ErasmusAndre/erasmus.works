@@ -43,7 +43,7 @@ The rules are in both apps' `httproute.yaml`. Signing in on one hostname doesn't
 4. In the SubStream repo, `substream.social` has to be in `src/domain/vettedInstances.ts`. The build already names it as
    our server (`Dockerfile`). New accounts go to our server once it's in that list, public and open for registration;
    until then to the other servers.
-5. Try the build on `acc.substream.social`, then put its tag in `web.yaml`. Every new version goes live this way. Both sites
+5. Try the build on `acc.substream.social`, then merge the app's `acceptance` into `main`. Every new version goes live this way. Both sites
    use the same PieFed server, so what you post while testing is real.
 
 ## Day to day

@@ -1,6 +1,6 @@
 # The SubStream web app on substream.social, talking to PieFed on the same host (kubernetes/apps/piefed).
-# Same image as acceptance (kubernetes/apps/substream), but the tag is bumped by hand: a push to the app's
-# acceptance branch doesn't change the live site.
+# Same image as acceptance (kubernetes/apps/substream), but the tag is bumped when the app's acceptance branch
+# is merged into main (deploy-live, LIVE_DEPLOY_FILE). See docs/substream.md.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

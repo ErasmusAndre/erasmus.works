@@ -5,8 +5,8 @@ the web app in a browser, and the same build in Expo Go on a phone (`exps://acc.
 "Enter URL manually"). The app's own `docs/deploy.md` (Expo Go) explains how one image does both.
 
 The live site is `https://substream.social`: the same image, run by `kubernetes/apps/substream-social/web.yaml`, in
-front of our own PieFed server (`docs/piefed.md`). Its tag is bumped by hand: copy the one from
-`kubernetes/apps/substream/app.yaml` once acceptance looks good.
+front of our own PieFed server (`docs/piefed.md`). Each merge of the app's
+`acceptance` into `main` puts that commit's image live: its CI commits the tag to `web.yaml` (`deploy-live`).
 
 ## How it works
 
@@ -82,7 +82,8 @@ Signed-in users' settings, muted words and For you tuning, the same on all their
 1. The app's GitLab CI/CD variables: `REGISTRY_IMAGE=ghcr.io/erasmusandre/substream-web`, `REGISTRY_USER`,
    `REGISTRY_PASSWORD` (a GitHub token with `write:packages`), and for the deploy commit `DEPLOY_REPO`
    (this repo's HTTPS URL), `DEPLOY_TOKEN` (write access to it) and
-   `ACCEPTANCE_DEPLOY_FILE=kubernetes/apps/substream/app.yaml`.
+   `ACCEPTANCE_DEPLOY_FILE=kubernetes/apps/substream/app.yaml` and
+   `LIVE_DEPLOY_FILE=kubernetes/apps/substream-social/web.yaml`.
 2. Commit this app, with `app-substream` in the `apps` project's destinations
    (`kubernetes/infra/argocd/project-apps.yaml`), or Argo refuses it. Until the first acceptance build bumps the tag, the pod waits in `ImagePullBackOff` on
    the placeholder `sha-0000000`.
