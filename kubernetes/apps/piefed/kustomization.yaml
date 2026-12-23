@@ -5,6 +5,9 @@ configMapGenerator:
   - name: piefed-follow
     files:
       - follow.py
+  - name: piefed-guard
+    files:
+      - guard.py
 resources:
   - externalsecrets.yaml
   - postgres.yaml
@@ -12,6 +15,7 @@ resources:
   - pv-media-nfs.yaml
   - app.yaml
   - follow.yaml
+  - guard.yaml
   - volsync.yaml
   - httproute.yaml
   - networkpolicy.yaml

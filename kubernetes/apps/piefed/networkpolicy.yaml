@@ -12,6 +12,7 @@ spec:
         values:
           - piefed
           - piefed-follow
+          - piefed-guard
   policyTypes:
     - Ingress
     - Egress

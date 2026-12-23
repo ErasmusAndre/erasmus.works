@@ -61,6 +61,21 @@ It copies piefed.zip, so nobody has to choose:
 - **Off:** set `suspend: true` in `follow.yaml`. Follows go out from the admin account (user 1): don't delete it.
 - **Did it run:** `kubectl --kubeconfig talos/kubeconfig -n app-piefed logs -l app=piefed-follow`.
 
+## No NSFW on our server
+
+Nobody can make an NSFW or NSFL community here; those on other servers stay readable for accounts on servers that allow it.
+
+- **From other servers:** "NSFW" and "NSFL" are off on `/admin/misc`, so PieFed takes in no new ones.
+- **Made here:** PieFed's API doesn't check, so the database refuses it. The CronJob `piefed-guard` (`guard.py`, every day at 06:45)
+  adds that rule when it's missing, also in a restored database. Making one then answers "Community with that name already exists"
+  (PieFed's own words for any refusal by the database), and marking one NSFW answers "This server does not allow NSFW communities".
+- **What to look at:** the same job tells the admins, once each, in the notifications on `piefed.substream.social` (SubStream doesn't
+  list them): communities here that are NSFW, and posts marked NSFW or NSFL in the last two days by our people or in our communities.
+  It removes nothing.
+- **Run it now**, for instance after a restore:
+  `kubectl --kubeconfig talos/kubeconfig -n app-piefed create job --from=cronjob/piefed-guard piefed-guard-now`.
+- **Did it run:** `kubectl --kubeconfig talos/kubeconfig -n app-piefed logs -l app=piefed-guard`.
+
 ## Day to day
 
 - **Updates:** Renovate bumps the image, in both containers together. PieFed migrates its database at start. Big

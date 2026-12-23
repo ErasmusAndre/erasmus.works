@@ -1,0 +1,71 @@
+# Every day, keeps NSFW communities off our server and tells the admins what is marked NSFW (docs/piefed.md).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: piefed-guard
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  schedule: "45 6 * * *"
+  timeZone: Europe/Amsterdam
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 600
+      template:
+        metadata:
+          labels:
+            app: piefed-guard
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: guard
+              # The same version as in app.yaml.
+              image: ghcr.io/dockur/piefed:1.9.8
+              command:
+                - python
+                - -W
+                - ignore
+                - /guard/guard.py
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+              envFrom:
+                - configMapRef:
+                    name: piefed-env
+              env:
+                - name: PYTHONPATH
+                  value: /app
+                - name: SECRET_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: piefed-app-secrets
+                      key: secret-key
+                - name: DATABASE_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: piefed-app-secrets
+                      key: database-url
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 256Mi
+              volumeMounts:
+                - name: guard
+                  mountPath: /guard
+          volumes:
+            - name: guard
+              configMap:
+                name: piefed-guard
