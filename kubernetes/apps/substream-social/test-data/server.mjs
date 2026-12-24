@@ -6,6 +6,8 @@
  *   GET  /api/test-data?after=0  with "Authorization: Bearer $READ_TOKEN"    reports by id, NDJSON
  *   GET  /api/test-data/healthz
  *
+ * A problem report ("bug") also starts the app's GitLab job that makes an issue of it (notifier).
+ *
  * Nothing here logs or keeps an address: a report is only its body and when it came.
  */
 import { createHash, timingSafeEqual } from 'node:crypto';
@@ -52,9 +54,41 @@ async function read(req) {
   return Buffer.concat(chunks).toString('utf8');
 }
 
+/**
+ * Starts the app's report-issues job (its docs/deploy.md, Problem reports as issues). Anyone can post, so
+ * it starts one at most every `gap` ms; what comes in between gets one more run after it. The job reads
+ * the reports itself and nothing of them is sent. A failed call is left to the job's hourly schedule.
+ */
+export function notifier({ url, token, gap = 60_000 }) {
+  let timer;
+  let again = false;
+  const run = async () => {
+    again = false;
+    timer = setTimeout(() => {
+      timer = undefined;
+      if (again) run();
+    }, gap);
+    try {
+      const body = new URLSearchParams({ token, ref: 'acceptance', 'variables[TASK]': 'report-issues' });
+      const response = await fetch(url, { method: 'POST', body, signal: AbortSignal.timeout(10_000) });
+      await response.body?.cancel();
+      if (!response.ok) console.error(`GitLab answered ${response.status}`);
+    } catch (error) {
+      console.error(`GitLab: ${error.cause?.code ?? error.name}`);
+    }
+  };
+  return {
+    notify: () => {
+      if (timer) again = true;
+      else run();
+    },
+    stop: () => clearTimeout(timer),
+  };
+}
+
 const digest = (text) => createHash('sha256').update(text).digest();
 
-export function start({ file, readToken, port, now = Date.now, maxDbBytes = MAX_DB_BYTES }) {
+export function start({ file, readToken, port, now = Date.now, maxDbBytes = MAX_DB_BYTES, onProblem = () => {} }) {
   if (!readToken) throw new Error('READ_TOKEN is not set');
   const db = new DatabaseSync(file);
   db.exec(`
@@ -121,7 +155,9 @@ export function start({ file, readToken, port, now = Date.now, maxDbBytes = MAX_
         db.exec('ROLLBACK');
         throw error;
       }
-      return answer(202);
+      answer(202);
+      if (parsed.reports.some(({ type }) => type === 'bug')) onProblem();
+      return;
     } catch (error) {
       // The error only: never the request.
       console.error(error instanceof Error ? (error.code ?? error.name) : 'error');
@@ -139,7 +175,12 @@ export function start({ file, readToken, port, now = Date.now, maxDbBytes = MAX_
 }
 
 if (import.meta.main) {
-  const { stop } = start({ file: process.env.DB_FILE ?? '/data/test-data.db', readToken: process.env.READ_TOKEN, port: Number(process.env.PORT ?? 8080) });
-  process.on('SIGTERM', stop);
+  const { DB_FILE, READ_TOKEN, PORT, GITLAB_TRIGGER_URL, GITLAB_TRIGGER_TOKEN } = process.env;
+  const gitlab = GITLAB_TRIGGER_URL && GITLAB_TRIGGER_TOKEN ? notifier({ url: GITLAB_TRIGGER_URL, token: GITLAB_TRIGGER_TOKEN }) : undefined;
+  const { stop } = start({ file: DB_FILE ?? '/data/test-data.db', readToken: READ_TOKEN, port: Number(PORT ?? 8080), onProblem: gitlab?.notify });
+  process.on('SIGTERM', () => {
+    gitlab?.stop();
+    stop();
+  });
   console.log('Taking test data');
 }

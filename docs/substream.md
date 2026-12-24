@@ -57,6 +57,10 @@ Test builds (acceptance, previews, local development) send anonymous test data a
   `node --test kubernetes/apps/substream-social/test-data/server.test.mjs`.
 - **Open to send, closed to read:** the app can't hold a secret, so anyone can post (30 requests a minute per
   client, 512 KB each, 500 MB in all). Reading needs `substream-test-data-read-token` from Bitwarden.
+- **Problem reports become issues at once:** the service starts the app's `report-issues` job through GitLab's trigger
+  API, at most once a minute (the app's `docs/deploy.md`, Problem reports as issues). Its trigger token,
+  `report-issues: the test data service` in the app's GitLab project, is `substream-report-issues-trigger-token` in
+  Bitwarden. It can only start pipelines, but they run with its maker's access.
 - **Kept 30 days, without addresses:** the service never keeps or logs the sender's IP, and fluent-bit leaves
   Envoy's access log lines for this path out of VictoriaLogs (`kubernetes/infra/fluent-bit/values.yaml`). They
   do stay in the Envoy pod's own log until it rotates.

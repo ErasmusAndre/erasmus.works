@@ -1,9 +1,11 @@
 // node --test kubernetes/apps/substream-social/test-data/server.test.mjs
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { createServer } from 'node:http';
 import { after, before, test } from 'node:test';
+import { setTimeout as sleep } from 'node:timers/promises';
 
-import { KEEP_DAYS, MAX_BODY, start } from './server.mjs';
+import { KEEP_DAYS, MAX_BODY, notifier, start } from './server.mjs';
 
 let time = Date.parse('2026-12-15T12:00:00Z');
 let running;
@@ -65,4 +67,35 @@ test('takes nothing more when it is full, and does not start without a token', a
   assert.equal((await send(batch([{ type: 'bug' }]), full.url)).status, 503);
   full.service.stop();
   assert.throws(() => start({ file: ':memory:', port: 0 }));
+});
+
+test('tells GitLab of problem reports only, once they are saved', async () => {
+  let told = 0;
+  const { service, url: to } = await open({ onProblem: () => (told += 1) });
+  await send(batch([{ type: 'error' }]), to);
+  await send(batch([{ type: 'other' }]), to);
+  assert.equal(told, 0);
+  await send(batch([{ type: 'bug' }, { type: 'bug' }]), to);
+  assert.equal(told, 1);
+  service.stop();
+});
+
+test('starts the job at once, then one more for all that came meanwhile, also after a failure', async () => {
+  const bodies = [];
+  const gitlab = createServer(async (req, res) => {
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    bodies.push(Object.fromEntries(new URLSearchParams(body)));
+    res.writeHead(bodies.length === 1 ? 500 : 201).end('{}');
+  }).listen(0);
+  await once(gitlab, 'listening');
+  const { notify, stop } = notifier({ url: `http://localhost:${gitlab.address().port}`, token: 'trigger', gap: 300 });
+  for (let i = 0; i < 5; i += 1) notify();
+  await sleep(150);
+  assert.deepEqual(bodies, [{ token: 'trigger', ref: 'acceptance', 'variables[TASK]': 'report-issues' }]);
+  await sleep(800);
+  assert.equal(bodies.length, 2);
+  stop();
+  gitlab.close();
+  gitlab.closeAllConnections();
 });

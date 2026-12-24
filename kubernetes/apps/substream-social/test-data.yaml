@@ -52,6 +52,14 @@ spec:
                 secretKeyRef:
                   name: substream-test-data
                   key: READ_TOKEN
+            # Starts the app's report-issues job when a problem report comes in.
+            - name: GITLAB_TRIGGER_URL
+              value: http://gitlab.app-gitlab.svc.cluster.local/api/v4/projects/2/trigger/pipeline
+            - name: GITLAB_TRIGGER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: substream-test-data
+                  key: GITLAB_TRIGGER_TOKEN
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
