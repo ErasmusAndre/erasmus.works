@@ -99,6 +99,10 @@ spec:
             # Bug reports and ideas from players, to the maintainer's phone (in-cluster ntfy).
             - name: FEEDBACK_NTFY_URL
               value: http://ntfy.app-ntfy.svc.cluster.local:8080/roocourt-dev-feedback
+            # Bug reports also become issues in the app's GitLab project. Needs FEEDBACK_GITLAB_TOKEN from the
+            # app secret: the app won't start with only one of the two.
+            - name: FEEDBACK_GITLAB_URL
+              value: http://gitlab.app-gitlab.svc.cluster.local/api/v4/projects/1
             - name: VAPID_SUBJECT
               value: mailto:no-reply@erasmus.works
           ports:
