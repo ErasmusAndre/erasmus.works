@@ -12,7 +12,7 @@ spec:
   sources:
     - repoURL: https://bjw-s-labs.github.io/helm-charts/
       chart: app-template
-      targetRevision: 5.3.0
+      targetRevision: 5.5.2
       helm:
         releaseName: garage-ui
         valueFiles:
