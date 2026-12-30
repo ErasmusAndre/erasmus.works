@@ -31,7 +31,7 @@ spec:
           containers:
             - name: follow
               # The same version as in app.yaml.
-              image: ghcr.io/dockur/piefed:1.9.8
+              image: ghcr.io/dockur/piefed:1.9.10
               command:
                 - python
                 - -W

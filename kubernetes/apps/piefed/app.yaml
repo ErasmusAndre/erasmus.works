@@ -103,7 +103,7 @@ spec:
       containers:
         # Migrates the database at start, then serves the web UI and API.
         - name: web
-          image: ghcr.io/dockur/piefed:1.9.8
+          image: ghcr.io/dockur/piefed:1.9.10
           securityContext: &containerSecurity
             allowPrivilegeEscalation: false
             capabilities:
@@ -162,7 +162,7 @@ spec:
               mountPath: /app/app/static/tmp
         # Federation and other background work.
         - name: celery
-          image: ghcr.io/dockur/piefed:1.9.8
+          image: ghcr.io/dockur/piefed:1.9.10
           command:
             - /usr/bin/tini
             - --

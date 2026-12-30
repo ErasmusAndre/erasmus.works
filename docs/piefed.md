@@ -80,6 +80,9 @@ Nobody can make an NSFW or NSFL community here; those on other servers stay read
 
 - **Updates:** Renovate bumps the image, in both containers together. PieFed migrates its database at start. Big
   versions can need extra steps: check https://piefed.social/c/piefed_meta first.
+- **Source:** PieFed moved from Codeberg to https://git.piefed.social/PieFed/PieFed (December 2026). Our image,
+  `ghcr.io/dockur/piefed`, was still built from Codeberg's release tags on 2026-12-30, and those are gone: if no new
+  versions appear, look there first.
 - **Logs:** `kubectl --kubeconfig talos/kubeconfig -n app-piefed logs deploy/piefed -c web` (or `-c celery`).
 - **Email** comes from `no-reply@erasmus.works` until `substream.social` is a verified sender in SMTP2GO (`MAIL_FROM`).
 - **Network:** PieFed can reach the internet on 80, 443 and 587 and nothing on the LAN (`networkpolicy.yaml`).
