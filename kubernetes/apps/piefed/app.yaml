@@ -160,6 +160,11 @@ spec:
               mountPath: /app/app/static/media
             - name: tmp
               mountPath: /app/app/static/tmp
+            # Temporary, only for 1.9.10: remove with the next version (docs/piefed.md).
+            - name: resolve-microblog
+              mountPath: /app/app/api/alpha/utils/misc.py
+              subPath: misc.py
+              readOnly: true
         # Federation and other background work.
         - name: celery
           image: ghcr.io/dockur/piefed:1.9.10
@@ -190,6 +195,9 @@ spec:
             claimName: piefed-data
         - name: tmp
           emptyDir: {}
+        - name: resolve-microblog
+          configMap:
+            name: piefed-resolve-microblog
 ---
 apiVersion: v1
 kind: Service

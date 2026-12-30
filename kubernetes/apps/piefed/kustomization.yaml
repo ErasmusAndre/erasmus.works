@@ -8,6 +8,10 @@ configMapGenerator:
   - name: piefed-guard
     files:
       - guard.py
+  # Temporary, only for PieFed 1.9.10: remove with the next version (docs/piefed.md).
+  - name: piefed-resolve-microblog
+    files:
+      - misc.py=resolve-microblog.py
 resources:
   - externalsecrets.yaml
   - postgres.yaml

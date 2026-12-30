@@ -80,6 +80,9 @@ Nobody can make an NSFW or NSFL community here; those on other servers stay read
 
 - **Updates:** Renovate bumps the image, in both containers together. PieFed migrates its database at start. Big
   versions can need extra steps: check https://piefed.social/c/piefed_meta first.
+- **Temporary fix, remove when updating past 1.9.10:** `resolve-microblog.py` replaces one file in the image, so that
+  `/resolve_object` finds Mastodon posts (upstream commit `62e95c09`, in the next release). In the same change as the
+  new version, delete that file and its parts in `kustomization.yaml` and `app.yaml`.
 - **Source:** PieFed moved from Codeberg to https://git.piefed.social/PieFed/PieFed (December 2026). Our image,
   `ghcr.io/dockur/piefed`, was still built from Codeberg's release tags on 2026-12-30, and those are gone: if no new
   versions appear, look there first.
