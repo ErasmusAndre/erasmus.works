@@ -18,11 +18,16 @@ configMapGenerator:
   - name: substream-sync-app
     files:
       - sync/server.mjs
+  - name: substream-phone-check-app
+    files:
+      - phone-check/server.mjs
+      - phone-check/attestation.mjs
 resources:
   - app.yaml
   - web.yaml
   - externalsecret.yaml
   - test-data.yaml
   - sync.yaml
+  - phone-check.yaml
   - httproute.yaml
   - backendtrafficpolicy.yaml

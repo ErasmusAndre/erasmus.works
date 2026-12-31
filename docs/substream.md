@@ -81,6 +81,20 @@ Signed-in users' settings, muted words and For you tuning, the same on all their
 - **Without addresses:** counted in memory only, and left out of VictoriaLogs like test data's.
 - **No backup**, on purpose: deleted has to mean deleted. If the volume is lost, devices make their copies again.
 
+## Phone check
+
+Says whether a request comes from the real SubStream app on a real Android phone, at
+`https://substream.social/api/phone-check`. For now only to try from the app's Settings; sign-up will use it.
+
+- **Service:** `kubernetes/apps/substream-social/phone-check/`, run like the sync service (`phone-check.yaml`), without
+  a volume: it keeps nothing. Copies of `server.mjs` and `attestation.mjs` from `docker/signup/` in the app's repo,
+  which has their tests: change them there, then copy them here.
+- **`APPS`** has the fingerprints of the app's signing keys, the same as GitLab's `ANDROID_CERT_SHA256`.
+- **Reads Google's and GrapheneOS's lists** from the internet; until it has them it answers 503.
+- **Without addresses or phone ids** in its log; its path is left out of VictoriaLogs like test data's. 30 requests a
+  minute per client.
+- **See what a phone said:** `kubectl logs -n app-substream-social deploy/substream-phone-check`.
+
 ## First setup
 
 1. The app's GitLab CI/CD variables: `REGISTRY_IMAGE=ghcr.io/erasmusandre/substream-web`, `REGISTRY_USER`,
