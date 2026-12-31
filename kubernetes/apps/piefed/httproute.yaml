@@ -16,6 +16,28 @@ spec:
   hostnames:
     - piefed.substream.social
   rules:
+    # Accounts are made in the app only, through the phone check, which asks PieFed inside the cluster
+    # (docs/substream.md, Phone check). The longest path wins.
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /auth/register
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: gateway.envoyproxy.io
+            kind: HTTPRouteFilter
+            name: sign-up-in-app-page
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/alpha/user/register
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: gateway.envoyproxy.io
+            kind: HTTPRouteFilter
+            name: sign-up-in-app-api
     - matches:
         - path:
             type: PathPrefix
@@ -48,6 +70,28 @@ spec:
   hostnames:
     - substream.social
   rules:
+    # Accounts are made in the app only, through the phone check, which asks PieFed inside the cluster
+    # (docs/substream.md, Phone check). The longest path wins.
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /auth/register
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: gateway.envoyproxy.io
+            kind: HTTPRouteFilter
+            name: sign-up-in-app-page
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/alpha/user/register
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: gateway.envoyproxy.io
+            kind: HTTPRouteFilter
+            name: sign-up-in-app-api
     # Other servers: they ask for ActivityPub JSON or post to an inbox, on the same addresses that
     # people open in a browser, where SubStream answers.
     - matches:
@@ -124,3 +168,33 @@ spec:
       timeouts:
         request: 60s
       backendRefs: *piefed
+---
+# What PieFed's own ways to sign up answer.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata:
+  name: sign-up-in-app-page
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  directResponse:
+    statusCode: 403
+    contentType: text/plain
+    body:
+      type: Inline
+      inline: "Accounts on substream.social are made in the SubStream app for Android."
+---
+# PieFed's own words for closed registration, so other apps can say it.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata:
+  name: sign-up-in-app-api
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  directResponse:
+    statusCode: 403
+    contentType: application/json
+    body:
+      type: Inline
+      inline: '{"code":403,"message":"registration is closed","status":"Forbidden"}'

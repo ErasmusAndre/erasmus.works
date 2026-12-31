@@ -12,6 +12,7 @@ change. People see the SubStream web app there; PieFed's own website is the back
 | --- | --- |
 | Asks for ActivityPub JSON, or any `POST` | PieFed |
 | `/api`, `/static`, `/.well-known/webfinger`, `/nodeinfo`, `/auth/…`, `/delete_account`, `/u/name/report` and a few more | PieFed |
+| `/auth/register`, `/api/alpha/user/register` | Refused, on `piefed.substream.social` too: accounts are made in the app (`docs/substream.md`, Phone check) |
 | `/api/test-data` | The test data service (`docs/substream.md`) |
 | `/api/sync` | The sync service (`docs/substream.md`) |
 | `/api/phone-check` | The phone check (`docs/substream.md`) |
@@ -40,7 +41,8 @@ The rules are in both apps' `httproute.yaml`. Signing in on one hostname doesn't
 
    It asks for the admin's name, email address and password.
 3. Sign in at `https://piefed.substream.social/admin`. The server starts **private**, with registration **closed**.
-   Turn private off before SubStream can read it signed out, and choose who may sign up.
+   Turn private off before SubStream can read it signed out, and set registration to **open**: closed refuses the app too,
+   and the proxy keeps everyone else out. Leave signing in with Google, Mastodon, Discord and OIDC off, as it makes accounts too.
 4. In the SubStream repo, `substream.social` has to be in `src/domain/vettedInstances.ts`. The build already names it as
    our server (`Dockerfile`). New accounts go to our server once it's in that list, public and open for registration;
    until then to the other servers.

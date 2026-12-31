@@ -96,8 +96,8 @@ up on `substream.social` only this way. It sees passwords, so it never logs what
   someone deleting their own. It counts for bans made while it was on.
 - **Keeps** hashes only, in SQLite on a volume, with a key from Bitwarden (`substream-signup-key`): never change the key.
 - **No backup**, on purpose: deleted has to mean deleted. If the volume is lost, banned phones can sign up again.
-- **Reaches PieFed inside the cluster;** PieFed's `networkpolicy.yaml` lets it in. PieFed's own register page and API
-  still take sign-ups from anyone while its registration is open.
+- **Reaches PieFed inside the cluster;** PieFed's `networkpolicy.yaml` lets it in. The proxy refuses PieFed's own register
+  page and API to everyone else (`kubernetes/apps/piefed/httproute.yaml`).
 - **`APPS`** has the fingerprints of the app's signing keys, the same as GitLab's `ANDROID_CERT_SHA256`.
 - **Reads Google's and GrapheneOS's lists** from the internet; until it has them it answers 503.
 - **Without addresses or phone ids** in its log; its path is left out of VictoriaLogs like test data's. 30 requests a
