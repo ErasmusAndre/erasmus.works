@@ -19,6 +19,20 @@ from app.feed.util import search_for_feed
 from app.utils import authorise_api_user, gibberish, subscribed_feeds, communities_banned_from, \
     moderating_communities_ids, joined_or_modding_communities, blocked_communities, blocked_or_banned_instances
 from app import db
+from app.activitypub import util as activitypub_util
+
+
+# Ours, not upstream's: 1.9.10 leaves `type` out of the activity it makes up for a fetched reply, and then
+# fails on that, so no reply could be fetched. Upstream fixed it in app/activitypub/util.py (commit 93122d38).
+_create_post_reply = activitypub_util.create_post_reply
+
+
+def _create_fetched_post_reply(store_ap_json, community, in_reply_to, request_json, user, announce_id=None):
+    request_json.setdefault('type', 'Create')
+    return _create_post_reply(store_ap_json, community, in_reply_to, request_json, user, announce_id)
+
+
+activitypub_util.create_post_reply = _create_fetched_post_reply
 
 
 def get_search(auth, data):
