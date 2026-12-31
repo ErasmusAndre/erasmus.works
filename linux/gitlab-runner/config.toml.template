@@ -1,9 +1,10 @@
 # Written to config/config.toml by setup.sh. docs/gitlab.md, "Laptop runner".
 # Jobs at once. A heavy job (tests, image build) uses about 3-5 GiB in practice, an AI agent more
-# (it runs the e2e suite), and at most memory + service_memory (16 GiB). Kangaroo Court sends its
+# (it runs the e2e suite), and at most memory + service_memory (28 GiB). Kangaroo Court sends its
 # agents here first (runner tag ai-agent, AI_RUNNER_TAG) and caps them at AI_PARALLEL (2): two
-# agents take at most 16 of the laptop's 20 CPUs and 32 of its 62 GB, which leaves room for the
-# rest of the laptop.
+# agents take at most 16 of the laptop's 20 CPUs, and nowhere near the memory cap, which is for
+# SubStream's Android builds. Three of those at once could fill the laptop's 62 GB: don't start
+# android-dev, android-preview and android-release together.
 concurrent = 3
 check_interval = 3
 
@@ -21,8 +22,12 @@ check_interval = 3
   # localhost, as .env.example says. That works on Kubernetes, where job and service share the
   # pod's network, but here they are separate containers, so a small node proxy forwards those
   # ports to the service "docker". Jobs without node (alpine) don't start compose and skip it.
+  #
+  # SubStream's Android builds size themselves for the cluster (its .gitlab-ci.yml); here they may use
+  # all of cpus and memory below: 4 GiB for Gradle, and 2 workers of up to 8 + 2 compilers of 1 GiB.
   pre_build_script = '''
 export AI_GITLAB_URL="$CI_SERVER_URL"
+export ANDROID_BUILD_CPUS=8 GRADLE_WORKERS=2
 if command -v node >/dev/null 2>&1 && getent hosts docker >/dev/null 2>&1; then
   nohup node -e 'const net=require("net");for(const p of [5433,3900,1025,8025])net.createServer(c=>{const u=net.connect(p,"docker");c.pipe(u).pipe(c);u.on("error",()=>c.destroy());c.on("error",()=>u.destroy())}).on("error",e=>console.error("forward",p,e.code)).listen(p,"127.0.0.1")' >/dev/null 2>&1 &
 fi
@@ -43,7 +48,8 @@ fi
     # what they need. The agent sizes its e2e run from the CPU cap: 8 CPUs give 6 test workers and
     # 3 app servers...
     cpus = "8"
-    memory = "12g"
+    # An Android build needs the most memory (pre_build_script above).
+    memory = "24g"
     # ...and the dind service, which runs Postgres, Garage and Mailpit.
     service_cpus = "4"
     service_memory = "4g"

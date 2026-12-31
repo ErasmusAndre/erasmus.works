@@ -118,7 +118,7 @@ while it is online (`AI_RUNNERS_TOKEN` lets the agent check), agent runs go only
 runner (Kangaroo Court's `docs/ai-agent.md`, "Preferred runner and restarts"). It still takes untagged jobs too.
 It is a project runner on `erasmusworks/roocourt`, also enabled for `erasmusworks/substream`, with the Docker executor, files in
 `linux/gitlab-runner/`: three jobs at a time, privileged, `localhost` forwarded to the jobs' docker:dind (`pre_build_script`), job containers
-capped at 8 CPUs and 12 GB plus 4 CPUs and 4 GB for dind; `AI_PARALLEL=2` keeps one project's agents within 16 of its 20 CPUs (it counts per project, so with both busy three heavy jobs share the 20). It reaches GitLab at the public URL through the Access bypass paths above, and its
+capped at 8 CPUs and 24 GB (SubStream's Android builds need that much; `pre_build_script` lets them use it) plus 4 CPUs and 4 GB for dind; `AI_PARALLEL=2` keeps one project's agents within 16 of its 20 CPUs (it counts per project, so with both busy three heavy jobs share the 20). It reaches GitLab at the public URL through the Access bypass paths above, and its
 npm cache is local (the Garage cache is in-cluster only).
 
 Set up once:
