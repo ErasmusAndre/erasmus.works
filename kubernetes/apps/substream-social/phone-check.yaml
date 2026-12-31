@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: phone-check
-          image: node:24-alpine
+          image: node:26-alpine
           # The flags: Node otherwise gives an address 250 ms to answer, too short for some of the lists it reads.
           command: ["node", "--dns-result-order=ipv4first", "--no-network-family-autoselection", "/app/server.mjs"]
           env:
