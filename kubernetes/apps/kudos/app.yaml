@@ -125,10 +125,15 @@ spec:
             capabilities:
               drop:
                 - ALL
+          # ffmpeg compresses uploaded videos in this container, one at a time: about 600Mi for 4K, 1.1Gi for 8K, on
+          # top of the app. Over the limit the whole container restarts, so keep it well above that. No CPU limit:
+          # ffmpeg already runs at low priority, and a limit would slow the game down with it.
           resources:
             requests:
               cpu: 50m
-              memory: 256Mi
+              memory: 1Gi
+            limits:
+              memory: 2Gi
 ---
 apiVersion: v1
 kind: Service
