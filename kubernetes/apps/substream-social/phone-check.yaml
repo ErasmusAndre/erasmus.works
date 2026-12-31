@@ -1,5 +1,20 @@
-# Says whether a request comes from the real SubStream app on a real phone (docs/substream.md, Phone check). The
-# whole service is phone-check/, copies of the app repo's docker/signup/, run from a ConfigMap. Keeps nothing.
+# Says whether a request comes from the real SubStream app on a real phone, and passes those sign-ups on to PieFed
+# (docs/substream.md, Phone check). The whole service is phone-check/, copies of the app repo's docker/signup/, run
+# from a ConfigMap.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: substream-phone-check
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -24,13 +39,15 @@ spec:
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: phone-check
           image: node:24-alpine
           # The flags: Node otherwise gives an address 250 ms to answer, too short for some of the lists it reads.
-          command: ["node", "--dns-result-order=ipv4first", "--no-network-family-autoselection", "/app/server.mjs"]
+          command: ["node", "--dns-result-order=ipv4first", "--no-network-family-autoselection", "--disable-warning=ExperimentalWarning", "/app/server.mjs"]
           env:
             - name: PORT
               value: "8080"
@@ -39,6 +56,19 @@ spec:
             - name: APPS
               value: >-
                 works.erasmus.substream=FD:AE:66:0C:FD:E0:60:DA:59:88:B8:87:F7:48:60:05:D9:60:B0:D5:87:ED:F2:92:84:EE:45:C7:21:E2:DF:0B,2A:C3:40:E6:2A:87:32:6B:FB:57:57:68:34:28:C3:0B:0F:21:45:F8:E2:12:79:96:82:18:F2:A3:7F:02:B4:2A,D0:77:E1:51:FE:66:A2:0B:00:4C:69:16:E0:F0:90:B4:F6:86:F1:AF:54:1F:00:40:8D:35:34:B1:4F:3E:CE:A4,55:DA:55:1A:C1:9A:2D:06:1B:CC:7A:51:29:B9:02:A5:14:B6:66:FA:71:22:58:03:34:24:B9:C0:E2:02:47:04
+            # Inside the cluster: PieFed's network policy lets this pod in.
+            - name: PIEFED_URL
+              value: http://piefed.app-piefed.svc.cluster.local:5000
+            - name: SIGNUP_DB
+              value: /data/signup.db
+            - name: SIGNUP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: substream-signup
+                  key: SIGNUP_KEY
+            # Set by Cloudflare; callers can't fake it through the tunnel. PieFed limits sign-ups by it.
+            - name: CLIENT_IP_HEADER
+              value: CF-Connecting-IP
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -66,12 +96,17 @@ spec:
             - name: app
               mountPath: /app
               readOnly: true
+            - name: data
+              mountPath: /data
             - name: tmp
               mountPath: /tmp
       volumes:
         - name: app
           configMap:
             name: substream-phone-check-app
+        - name: data
+          persistentVolumeClaim:
+            claimName: substream-phone-check
         - name: tmp
           emptyDir: {}
 ---

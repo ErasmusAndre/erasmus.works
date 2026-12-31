@@ -84,11 +84,20 @@ Signed-in users' settings, muted words and For you tuning, the same on all their
 ## Phone check
 
 Says whether a request comes from the real SubStream app on a real Android phone, at
-`https://substream.social/api/phone-check`. For now only to try from the app's Settings; sign-up will use it.
+`https://substream.social/api/phone-check`, and passes the sign-ups of those that do on to PieFed: the Android app signs
+up on `substream.social` only this way. It sees passwords, so it never logs what it is sent.
 
-- **Service:** `kubernetes/apps/substream-social/phone-check/`, run like the sync service (`phone-check.yaml`), without
-  a volume: it keeps nothing. Copies of `server.mjs` and `attestation.mjs` from `docker/signup/` in the app's repo,
-  which has their tests: change them there, then copy them here.
+- **Service:** `kubernetes/apps/substream-social/phone-check/`, run like the sync service (`phone-check.yaml`).
+  Copies of `server.mjs`, `accounts.mjs` and `attestation.mjs` from `docker/signup/` in the app's repo, which has their
+  tests: change them there, then copy them here.
+- **Limits:** 2 accounts a day and 5 in 30 days per phone, and none for a phone with a banned account.
+- **To ban a phone,** ban its account in PieFed; lifting the ban lifts it for the phone too. PieFed's **Show moderation
+  actions publicly** (Admin → Misc) has to be on: once an account is deleted, only the mod log tells an admin's ban from
+  someone deleting their own. It counts for bans made while it was on.
+- **Keeps** hashes only, in SQLite on a volume, with a key from Bitwarden (`substream-signup-key`): never change the key.
+- **No backup**, on purpose: deleted has to mean deleted. If the volume is lost, banned phones can sign up again.
+- **Reaches PieFed inside the cluster;** PieFed's `networkpolicy.yaml` lets it in. PieFed's own register page and API
+  still take sign-ups from anyone while its registration is open.
 - **`APPS`** has the fingerprints of the app's signing keys, the same as GitLab's `ANDROID_CERT_SHA256`.
 - **Reads Google's and GrapheneOS's lists** from the internet; until it has them it answers 503.
 - **Without addresses or phone ids** in its log; its path is left out of VictoriaLogs like test data's. 30 requests a

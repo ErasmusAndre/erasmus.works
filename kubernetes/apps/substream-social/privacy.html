@@ -13,7 +13,7 @@
 <main>
 <header><a href="/"><img src="/logo.png" alt="" width="40" height="40">SubStream</a></header>
 <h1>Privacy policy</h1>
-<p class="updated">Last updated 29 December 2026</p>
+<p class="updated">Last updated 31 December 2026</p>
 
 <p>SubStream is an open-source app (AGPL-3.0) for reading and posting in communities on PieFed, a network of independently run servers.
 It runs on Android and in your browser.
@@ -27,6 +27,20 @@ Unless that server is ours, they never pass through us, and that server's own pr
 If it is substream.social, we hold them to run your account, and don't sell them or use them for ads.
 What you delete there leaves our database backups within 14 days.
 On any server, posts in public communities are public and copied to other servers, as on any federated network.</p>
+
+<h2 id="signup">Signing up on substream.social</h2>
+<p>To keep bots out, the Android app proves to our server that it is the real app on a real phone when you make an account on substream.social.
+Your phone's secure hardware makes certificates that say which app this is, which version of Android runs and whether it was changed.
+The app sends them with your phone's Android ID, a number that is different for every app.</p>
+<p>We don't keep the Android ID. We keep two scrambled codes made from it, which can't be turned back:</p>
+<ul>
+  <li>one that counts how many accounts a phone made on which day, without their names, for 30 days, so nobody makes accounts in bulk;</li>
+  <li>one with your username, made from the phone and the name together.</li>
+</ul>
+<p>We can tell if a phone with a banned account comes back, but we don't keep a list of which accounts belong to the same phone.
+Delete your account and its code is deleted within a day or two, unless we banned the account.
+We note the result of each check with the phone's Android version, without the ID, your name or your address.
+None of this happens when you only read, sign in, or make an account on another server.</p>
 
 <h2>On your phone or in your browser</h2>
 <p>On Android, your sign-in is kept only in Android's secure keystore.

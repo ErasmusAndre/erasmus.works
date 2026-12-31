@@ -21,6 +21,7 @@ configMapGenerator:
   - name: substream-phone-check-app
     files:
       - phone-check/server.mjs
+      - phone-check/accounts.mjs
       - phone-check/attestation.mjs
 resources:
   - app.yaml

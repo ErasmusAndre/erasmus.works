@@ -160,6 +160,9 @@ spec:
         - path:
             type: PathPrefix
             value: /api/phone-check
+      # A sign-up waits for PieFed; Envoy's own limit is 15 s.
+      timeouts:
+        request: 45s
       backendRefs:
         - name: substream-phone-check
           group: ""

@@ -72,7 +72,7 @@ spec:
             requests: 120
             unit: Minute
 ---
-# Anyone can ask. One check is two requests.
+# Anyone can ask. One check, or sign-up, is two requests.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: BackendTrafficPolicy
 metadata:

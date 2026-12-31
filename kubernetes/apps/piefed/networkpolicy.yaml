@@ -25,6 +25,13 @@ spec:
             matchLabels:
               app.kubernetes.io/component: proxy
               app.kubernetes.io/name: envoy
+        # Passes on the sign-ups from the app (docs/substream.md, Phone check).
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: app-substream-social
+          podSelector:
+            matchLabels:
+              app: substream-phone-check
       ports:
         - port: 5000
           protocol: TCP
